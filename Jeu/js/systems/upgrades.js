@@ -1,0 +1,70 @@
+/* ==========================================================================
+   AMÉLIORATIONS (level-up)
+   Construit les propositions selon la situation du joueur :
+   - nouvelle arme : seulement les armes non possédées ET déjà programmées
+     (G.weaponTypes), et tant qu'il reste de la place ;
+   - niveau d'arme : seulement les armes possédées qui ne sont pas au maximum ;
+   - statistique : tant que son niveau max n'est pas atteint ;
+   - soin : seulement si le joueur est blessé (plus probable sous 50 % de PV).
+   Les 3 propositions sont toujours différentes.
+   ========================================================================== */
+G.upgrades = {
+  buildChoices(player) {
+    const cfg = G.CONFIG.levelUp;
+    const w = cfg.weights;
+    const pool = [];
+
+    for (const id in G.CONFIG.weapons) {
+      const wc = G.CONFIG.weapons[id];
+      const owned = player.getWeapon(id);
+      if (!owned) {
+        if (G.weaponTypes[id] && player.weapons.length < cfg.maxWeapons) {
+          pool.push({ kind: 'unlock', id, weight: w.unlock, title: wc.name, desc: wc.description, color: wc.color, icon: wc.icon, tag: 'NOUVELLE ARME' });
+        }
+      } else if (!owned.isMaxed) {
+        pool.push({
+          kind: 'weapon', id, weight: w.weapon, title: wc.name, desc: owned.nextUpgradeDesc, color: wc.color, icon: wc.icon,
+          tag: `Niv. ${owned.level} → ${owned.level + 1}`,
+        });
+      }
+    }
+
+    for (const id in G.CONFIG.stats) {
+      const s = G.CONFIG.stats[id];
+      const lvl = player.statLevels[id] || 0;
+      if (lvl < s.maxLevel) {
+        pool.push({ kind: 'stat', id, weight: w.stat, title: s.name, desc: s.desc, color: s.color, icon: s.icon, tag: `Niv. ${lvl} → ${lvl + 1}` });
+      }
+    }
+
+    const hc = G.CONFIG.healCard;
+    const heal = { kind: 'heal', weight: w.heal, title: hc.title, desc: `Rend ${cfg.healAmount} PV`, color: hc.color, icon: hc.icon, tag: hc.tag };
+    if (player.hp < player.maxHp) {
+      if (player.hp / player.maxHp < 0.5) heal.weight *= 3;
+      pool.push(heal);
+    }
+
+    // Tirage pondéré sans remise.
+    const result = [];
+    while (result.length < cfg.choices && pool.length) {
+      const total = pool.reduce((sum, c) => sum + c.weight, 0);
+      let r = Math.random() * total;
+      let i = 0;
+      while (r >= pool[i].weight && i < pool.length - 1) { r -= pool[i].weight; i++; }
+      result.push(pool.splice(i, 1)[0]);
+    }
+    // Tout est au maximum : on propose au moins un soin.
+    if (!result.length) result.push(heal);
+    return result;
+  },
+
+  apply(player, choice) {
+    switch (choice.kind) {
+      case 'unlock': player.addWeapon(choice.id); break;
+      case 'weapon': player.getWeapon(choice.id).levelUp(); break;
+      case 'stat': player.applyStat(choice.id); break;
+      case 'heal': player.heal(G.CONFIG.levelUp.healAmount); break;
+      default: break;
+    }
+  },
+};

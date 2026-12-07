@@ -1,0 +1,19 @@
+*** SPRITES PROVISOIRES ***
+Générés automatiquement par tools/gen_provisoires.py en attendant les vrais sprites.
+
+Pour remplacer un sprite : dessine le tien, mets-le dans assets/sprites/...
+puis change son chemin dans data/assets.json (la clé reste la même).
+Pense à ajuster anchorX / anchorY / feetY dans data/enemies.json ou
+data/bosses.json si la taille ou la forme change.
+
+  icon_sword.png        icône Épée                 16×16
+  icon_forcefield.png   icône Champ de force       16×16
+  icon_haste.png        icône Hâte                 16×16
+  icon_reach.png        icône Envergure            16×16
+  icon_orbit.png        icône Lames orbitales      16×16
+  icon_chain.png        icône Éclair en chaîne     16×16
+  enemy_tank.png        ennemi Résistant (golem)   32×32
+  enemy_ranged.png      ennemi Tireur (mage)       24×24
+  boss_gardien.png      boss 1 Gardien des ruines  40×40
+  boss_sentinelle.png   boss 2 Sentinelle          40×40
+  boss_roi.png          boss 3 Roi déchu           48×48

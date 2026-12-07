@@ -1,0 +1,19 @@
+{
+  "potion": {
+    "heal": 25,
+    "sprite": "icon_heal",
+    "pickupRadius": 10,
+    "onlyWhenHurt": true,
+    "spawnEvery": 20,
+    "spawnJitter": 6,
+    "maxOnMap": 3,
+    "minDistance": 70,
+    "maxDistance": 170,
+    "lifetime": 35,
+    "blinkBefore": 6,
+    "eliteDropChance": 0.3,
+    "bossDrop": 2,
+    "glowColor": "#7dff7a",
+    "textColor": "#5dff7a"
+  }
+}

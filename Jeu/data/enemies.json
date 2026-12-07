@@ -1,0 +1,119 @@
+{
+  "types": {
+    "basic": {
+      "name": "Chevalier",
+      "behavior": "chase",
+      "hp": 12,
+      "speed": 38,
+      "damage": 8,
+      "radius": 7,
+      "xp": 1,
+      "knockbackResist": 0,
+      "sprite": {
+        "key": "chevalier",
+        "anchorX": 16,
+        "anchorY": 22,
+        "feetY": 30,
+        "nativeFacing": -1,
+        "bobPixels": 1,
+        "bobPeriod": 0.32
+      },
+      "shape": "square",
+      "size": 11,
+      "color": "#6fae4f"
+    },
+    "fast": {
+      "name": "Moucheron",
+      "behavior": "chase",
+      "hp": 8,
+      "speed": 80,
+      "damage": 5,
+      "radius": 5,
+      "xp": 1,
+      "knockbackResist": 0,
+      "sprite": {
+        "key": "moucheron",
+        "anchorX": 8,
+        "anchorY": 8,
+        "feetY": 17,
+        "nativeFacing": 1,
+        "bobPixels": 1,
+        "bobPeriod": 0.16
+      },
+      "shape": "circle",
+      "size": 8,
+      "color": "#e2c23e"
+    },
+    "tank": {
+      "name": "Résistant",
+      "behavior": "chase",
+      "hp": 60,
+      "speed": 24,
+      "damage": 15,
+      "radius": 9,
+      "xp": 4,
+      "knockbackResist": 0.75,
+      "sprite": {
+        "key": "enemy_tank",
+        "anchorX": 16,
+        "anchorY": 18,
+        "feetY": 29,
+        "nativeFacing": 1,
+        "bobPixels": 1,
+        "bobPeriod": 0.45
+      },
+      "shape": "square",
+      "size": 18,
+      "color": "#b5653a",
+      "showHpBar": true
+    },
+    "ranged": {
+      "name": "Distance",
+      "behavior": "ranged",
+      "hp": 12,
+      "speed": 32,
+      "damage": 5,
+      "radius": 5,
+      "xp": 2,
+      "knockbackResist": 0,
+      "sprite": {
+        "key": "enemy_ranged",
+        "anchorX": 10,
+        "anchorY": 14,
+        "feetY": 21,
+        "nativeFacing": 1,
+        "bobPixels": 1,
+        "bobPeriod": 0.4
+      },
+      "shape": "circle",
+      "size": 11,
+      "color": "#4aa0d8",
+      "preferredDistance": 65,
+      "fireRange": 95,
+      "fireCooldown": 2.4,
+      "windupTime": 0.45,
+      "projectile": {
+        "speed": 95,
+        "damage": 8,
+        "radius": 3,
+        "life": 3,
+        "color": "#ff7a45"
+      }
+    }
+  },
+  "elite": {
+    "hpMultiplier": 4,
+    "damageMultiplier": 1.5,
+    "speedMultiplier": 1.1,
+    "sizeMultiplier": 1.4,
+    "xpMultiplier": 6,
+    "extraKnockbackResist": 0.5,
+    "outlineColor": "#ffcf3f"
+  },
+  "maxAlive": 400,
+  "spawnMargin": 24,
+  "friction": 10,
+  "separation": 0.5,
+  "speedVariation": 0.1,
+  "phaseTintAlpha": 0.3
+}

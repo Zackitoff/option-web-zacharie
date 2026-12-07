@@ -1,0 +1,137 @@
+# Données du jeu (JSON)
+
+Ces fichiers contiennent le **contenu** du jeu : armes, cartes, ennemis, vagues, boss, objets et images.
+Tu peux les modifier sans toucher au code. Recharge la page pour voir le changement.
+
+> **Lancer le jeu :** double-clique sur `lancer-jeu.bat` (à la racine du dossier `Jeu`).
+> Le navigateur refuse de lire les JSON si on ouvre `index.html` directement par double-clic.
+> Une fois le jeu hébergé en ligne, ça marche normalement.
+
+**Règles du JSON :**
+- les textes sont entre guillemets doubles `"..."` ;
+- pas de virgule après le dernier élément d'une liste ou d'un objet ;
+- pas de commentaires.
+
+Si un fichier contient une erreur, le jeu affiche le nom du fichier et l'erreur au lieu de démarrer.
+
+---
+
+## `weapons.json` : les armes (et leurs cartes)
+
+Une entrée par arme. La clé (`sword`, `forceField`, `lightShot`, `bomb`, `orbitBlades`, `chainLightning`) est l'identifiant utilisé par le code.
+
+| Champ | Rôle |
+|---|---|
+| `name` | Nom affiché sur la carte |
+| `description` | Texte de la carte « NOUVELLE ARME » |
+| `icon` | Clé de l'icône dans `assets.json` (sinon, carré de couleur) |
+| `color` | Couleur du carré si l'icône manque |
+| `base` | Statistiques au niveau 1 |
+| `upgrades` | Ce que **chaque** niveau suivant **ajoute** (niveau 2, 3…). Niveau max = nombre d'upgrades + 1. `desc` est le texte de la carte. |
+| `minCooldown` | Temps de recharge minimum, quels que soient les bonus |
+
+Statistiques propres à chaque arme :
+- **Épée** : `damage`, `cooldown`, `range`, `arc` (degrés), `knockback`.
+- **Champ de force** : `damage`, `tickInterval`, `radius`, `duration`, `cooldown`, `knockback`, `protection` (0.2 = −20 % de dégâts reçus).
+- **Projectiles de lumière** : `damage`, `cooldown`, `count`, `pierce`, `speed`, `range`, `life`, `radius`, `knockback`, plus `volleyDelay`.
+- **Bombes** : `damage`, `cooldown`, `count`, `radius`, `throwRange`, `flightTime`, `fuse`, `knockback`, plus `throwDelay` et `candidates`.
+- **Lames orbitales** : `damage`, `count` (nombre de lames), `radius` (rayon de l'orbite), `spin` (vitesse de rotation, en radians/s), `hitInterval` (délai avant de pouvoir retoucher le même ennemi), `knockback`, plus `bladeHitRadius` et `fx` (apparence).
+- **Éclair en chaîne** : `damage`, `cooldown`, `count` (éclairs par décharge), `chains` (nombre de rebonds), `falloff` (dégâts gardés à chaque rebond, 1 = 100 %), `range` (portée de la 1re cible), `jumpRange` (distance d'un rebond), `knockback`, plus `fx` (apparence).
+
+Pour une **nouvelle arme**, il faut aussi un fichier de code dans `js/weapons/` (voir `js/weapons/weapon.js`).
+
+## `cards.json` : les cartes de level-up
+
+- **`levelUp`** : règles du tirage.
+  - `choices` : nombre de cartes proposées.
+  - `maxWeapons` : nombre maximum d'armes.
+  - `healAmount` : PV rendus par la carte Soin.
+  - `inputDelay` : délai avant de pouvoir choisir, pour éviter un clic par erreur.
+  - `weights` : probabilité relative de chaque famille de cartes (`unlock`, `weapon`, `stat`, `heal`).
+- **`heal`** : la carte Soin (`title`, `icon`, `color`, `tag`).
+- **`stats`** : les statistiques améliorables. Chacune a `name`, `desc`, `icon`, `maxLevel`, `color` et `effect`.
+  - `maxHp`, `heal` et `defense` s'ajoutent tels quels.
+  - `speedPercent` et `pickupPercent` ajoutent un % de la valeur de départ.
+  - `damageMultiplier`, `attackSpeedMultiplier` et `areaMultiplier` s'ajoutent au multiplicateur (0.1 = +10 %).
+
+## `enemies.json` : les ennemis
+
+**`types`** : un type par entrée (`basic` = chevalier, `fast` = moucheron, `tank`, `ranged`).
+- Valeurs de base : `hp`, `speed`, `damage` (au contact), `radius` (hitbox), `xp`, `knockbackResist` (0 à 1).
+- **`behavior`** :
+  - `"chase"` : fonce sur le joueur.
+  - `"ranged"` : garde ses distances et tire. Il utilise en plus `preferredDistance`, `fireRange`, `fireCooldown`, `windupTime` et `projectile`.
+- **`sprite`** : `null` (forme de couleur `shape` / `size` / `color`), ou un objet :
+  - `key` : clé de l'image dans `assets.json`, affichée à taille réelle.
+  - `anchorX` / `anchorY` : pixel du sprite placé au centre de la hitbox.
+  - `feetY` : ligne des pieds (ombre et tri devant/derrière).
+  - `nativeFacing` : sens du dessin d'origine (1 = vers la droite, −1 = vers la gauche).
+  - `bobPixels` / `bobPeriod` : petit sautillement.
+
+**`elite`** : multiplicateurs appliqués aux élites, et couleur du contour doré.
+
+Les autres champs sont des réglages généraux : `maxAlive`, `spawnMargin`, `friction`, `separation`, `speedVariation`.
+
+## `waves.json` : les vagues
+
+- `introTime` / `clearedTime` : pauses avant et après une vague.
+- `bossPhaseSpawnMultiplier` : rythme d'apparition des ennemis pendant le boss.
+- **`list`** : une entrée par vague.
+  - `title` et `duration` (secondes avant le boss).
+  - `maxAlive` : nombre maximum d'ennemis en même temps.
+  - `scale` : multiplicateurs de difficulté (`hp`, `damage`, `speed`).
+  - **`segments`** : à partir de la seconde `from`, un groupe de `batch` ennemis apparaît toutes les `interval` secondes. Le type est tiré selon `weights`, avec `eliteChance` (0 à 1) d'être une élite.
+  - **`events`** : moments forts.
+    - `"ring"` : un cercle d'ennemis autour du joueur.
+    - `"swarm"` : un groupe serré qui arrive d'un côté.
+
+## `bosses.json` : les boss
+
+- **`bosses`** : un boss par vague, dans l'ordre.
+  - Mêmes champs qu'un ennemi, avec en plus `transitionTime` et `phases`.
+  - Chaque **phase** a :
+    - `hpBelow` : la phase commence sous cette fraction des PV (1 = dès le début) ;
+    - `speedMult` : multiplicateur de vitesse ;
+    - `pause` : répit entre deux attaques ;
+    - `color` (optionnel) et `name` : titre affiché au changement de phase ;
+    - `patterns` : liste des attaques. Chaque attaque a un `type` et peut remplacer n'importe quelle valeur par défaut.
+- **`patterns`** : valeurs par défaut de chaque attaque.
+  - Types : `charge`, `ring`, `fan`, `spiral`, `slam`, `rain`, `summon`.
+  - `damage` = fraction des dégâts de contact du boss.
+  - `windup` = durée de l'annonce avant l'attaque.
+- **`transition`** : onde de choc au changement de phase (`pushRadius`, `pushSpeed`, `defaultTime`).
+
+## `items.json` : les objets au sol
+
+**`potion`** : potions de soin posées par terre.
+- `heal` : PV rendus.
+- `sprite` : clé de l'image dans `assets.json` (par défaut `icon_heal`, la même potion que la carte Soin).
+- `pickupRadius` : distance de ramassage (on marche dessus).
+- `onlyWhenHurt` : `true` = on ne la ramasse pas quand les PV sont pleins (elle reste là pour plus tard).
+- `spawnEvery` / `spawnJitter` : une potion apparaît toutes les `spawnEvery` secondes (± `spawnJitter`), pendant les combats.
+- `maxOnMap` : nombre maximum de potions par terre en même temps.
+- `minDistance` / `maxDistance` : distance d'apparition autour du joueur.
+- `lifetime` / `blinkBefore` : durée de vie, et clignotement pendant les dernières secondes.
+- `eliteDropChance` : probabilité qu'une élite en lâche une (0 à 1).
+- `bossDrop` : nombre de potions lâchées par un boss vaincu.
+- `glowColor` / `textColor` : couleur de la lueur et du « +PV ».
+
+## `assets.json` : les images
+
+Une ligne par image, sous la forme `"clé": "chemin/vers/image.png"`.
+
+Pour ajouter un sprite :
+1. Mets le PNG dans `assets/sprites/...`.
+2. Ajoute une ligne ici.
+3. Utilise sa clé dans les autres fichiers (`icon`, `sprite.key`…).
+
+Si une image est absente, le jeu affiche une forme de couleur à la place et continue de marcher.
+
+### ⚠️ Sprites *provisoires*
+
+Les sprites du dossier `assets/sprites/provisoires/` sont **provisoires**. Ils ont été générés par `tools/gen_provisoires.py` en attendant les vrais :
+- icônes Épée, Champ de force, Hâte, Envergure, Lames orbitales, Éclair en chaîne ;
+- ennemis Résistant (golem) et Tireur (mage) ;
+- les 3 boss.
+
+Pour en remplacer un, mets ton PNG dans `assets/sprites/...` et change son chemin ici ; la clé reste la même. Si la taille change, ajuste aussi `anchorX`, `anchorY` et `feetY` dans `enemies.json` ou `bosses.json`.

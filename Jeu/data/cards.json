@@ -1,0 +1,93 @@
+{
+  "levelUp": {
+    "choices": 3,
+    "maxWeapons": 6,
+    "healAmount": 30,
+    "inputDelay": 0.35,
+    "weights": {
+      "unlock": 4,
+      "weapon": 3,
+      "stat": 2,
+      "heal": 1
+    }
+  },
+  "heal": {
+    "title": "Soin",
+    "icon": "icon_heal",
+    "color": "#5dff7a",
+    "tag": "SOIN"
+  },
+  "stats": {
+    "vitality": {
+      "name": "Vitalité",
+      "desc": "+20 PV max et soigne 20 PV",
+      "icon": "icon_vitality",
+      "maxLevel": 5,
+      "color": "#e04848",
+      "effect": {
+        "maxHp": 20,
+        "heal": 20
+      }
+    },
+    "swiftness": {
+      "name": "Agilité",
+      "desc": "+8 % de vitesse de déplacement",
+      "icon": "icon_swiftness",
+      "maxLevel": 5,
+      "color": "#5ff2d8",
+      "effect": {
+        "speedPercent": 8
+      }
+    },
+    "might": {
+      "name": "Puissance",
+      "desc": "+10 % de dégâts pour toutes les armes",
+      "icon": "icon_might",
+      "maxLevel": 5,
+      "color": "#ff7a45",
+      "effect": {
+        "damageMultiplier": 0.1
+      }
+    },
+    "haste": {
+      "name": "Hâte",
+      "desc": "+8 % de vitesse d'attaque",
+      "icon": "icon_haste",
+      "maxLevel": 5,
+      "color": "#ffe28a",
+      "effect": {
+        "attackSpeedMultiplier": 0.08
+      }
+    },
+    "reach": {
+      "name": "Envergure",
+      "desc": "+10 % de portée et de zone",
+      "icon": "icon_reach",
+      "maxLevel": 5,
+      "color": "#c9b5ff",
+      "effect": {
+        "areaMultiplier": 0.1
+      }
+    },
+    "magnet": {
+      "name": "Aimant",
+      "desc": "+35 % de rayon de collecte de l'XP",
+      "icon": "icon_magnet",
+      "maxLevel": 4,
+      "color": "#e070b8",
+      "effect": {
+        "pickupPercent": 35
+      }
+    },
+    "armor": {
+      "name": "Armure",
+      "desc": "−1 dégât subi par coup",
+      "icon": "icon_armor",
+      "maxLevel": 5,
+      "color": "#9c92c4",
+      "effect": {
+        "defense": 1
+      }
+    }
+  }
+}

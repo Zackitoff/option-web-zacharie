@@ -1,0 +1,342 @@
+{
+  "sword": {
+    "name": "Épée",
+    "description": "Frappe automatiquement les ennemis proches.",
+    "icon": "icon_sword",
+    "color": "#e8e2d0",
+    "base": {
+      "damage": 12,
+      "cooldown": 0.8,
+      "range": 40,
+      "arc": 120,
+      "knockback": 90
+    },
+    "minCooldown": 0.15,
+    "upgrades": [
+      {
+        "damage": 4,
+        "desc": "+4 dégâts"
+      },
+      {
+        "cooldown": -0.1,
+        "desc": "Coups plus rapides"
+      },
+      {
+        "range": 8,
+        "desc": "+8 de portée"
+      },
+      {
+        "damage": 6,
+        "desc": "+6 dégâts"
+      },
+      {
+        "arc": 40,
+        "range": 6,
+        "desc": "Coup plus large"
+      },
+      {
+        "cooldown": -0.12,
+        "desc": "Coups plus rapides"
+      },
+      {
+        "damage": 10,
+        "knockback": 40,
+        "desc": "+10 dégâts, plus de recul"
+      }
+    ]
+  },
+  "forceField": {
+    "name": "Champ de force",
+    "description": "Une bulle magique qui blesse les ennemis proches et te protège.",
+    "icon": "icon_forcefield",
+    "color": "#ffe28a",
+    "base": {
+      "damage": 5,
+      "tickInterval": 0.35,
+      "radius": 30,
+      "duration": 2.5,
+      "cooldown": 3,
+      "knockback": 45,
+      "protection": 0.2
+    },
+    "minCooldown": 0.4,
+    "upgrades": [
+      {
+        "radius": 6,
+        "desc": "Champ plus grand"
+      },
+      {
+        "damage": 3,
+        "desc": "+3 dégâts"
+      },
+      {
+        "duration": 1,
+        "cooldown": -0.5,
+        "desc": "Reste actif plus longtemps"
+      },
+      {
+        "radius": 6,
+        "protection": 0.1,
+        "desc": "Plus grand, +10 % de protection"
+      },
+      {
+        "damage": 4,
+        "tickInterval": -0.05,
+        "desc": "+4 dégâts, frappe plus souvent"
+      },
+      {
+        "duration": 1.5,
+        "cooldown": -0.75,
+        "desc": "Presque permanent"
+      },
+      {
+        "radius": 8,
+        "damage": 5,
+        "protection": 0.1,
+        "desc": "Champ ultime"
+      }
+    ]
+  },
+  "lightShot": {
+    "name": "Projectiles de lumière",
+    "description": "Des orbes lumineux filent vers les ennemis les plus proches.",
+    "icon": "icon_lightshot",
+    "color": "#ffe28a",
+    "base": {
+      "damage": 8,
+      "cooldown": 1.1,
+      "count": 1,
+      "pierce": 0,
+      "speed": 170,
+      "range": 130,
+      "life": 1.1,
+      "radius": 4,
+      "knockback": 25
+    },
+    "volleyDelay": 0.07,
+    "minCooldown": 0.25,
+    "upgrades": [
+      {
+        "count": 1,
+        "desc": "+1 orbe par salve"
+      },
+      {
+        "damage": 4,
+        "desc": "+4 dégâts"
+      },
+      {
+        "pierce": 1,
+        "desc": "Traverse 1 ennemi de plus"
+      },
+      {
+        "cooldown": -0.2,
+        "count": 1,
+        "desc": "+1 orbe, tire plus vite"
+      },
+      {
+        "damage": 5,
+        "speed": 30,
+        "desc": "+5 dégâts, orbes plus rapides"
+      },
+      {
+        "pierce": 1,
+        "count": 1,
+        "desc": "+1 orbe, traverse 1 ennemi de plus"
+      },
+      {
+        "damage": 6,
+        "cooldown": -0.2,
+        "desc": "Salve ultime"
+      }
+    ]
+  },
+  "bomb": {
+    "name": "Bombes",
+    "description": "Lance des bombes qui explosent au milieu des groupes.",
+    "icon": "icon_bomb",
+    "color": "#ff8a3d",
+    "base": {
+      "damage": 22,
+      "cooldown": 2.6,
+      "count": 1,
+      "radius": 26,
+      "throwRange": 110,
+      "flightTime": 0.55,
+      "fuse": 0.45,
+      "knockback": 110
+    },
+    "throwDelay": 0.12,
+    "candidates": 6,
+    "minCooldown": 0.6,
+    "upgrades": [
+      {
+        "count": 1,
+        "desc": "+1 bombe par lancer"
+      },
+      {
+        "damage": 10,
+        "desc": "+10 dégâts"
+      },
+      {
+        "radius": 6,
+        "desc": "Explosion plus grande"
+      },
+      {
+        "cooldown": -0.4,
+        "desc": "Lance plus souvent"
+      },
+      {
+        "count": 1,
+        "desc": "+1 bombe par lancer"
+      },
+      {
+        "damage": 12,
+        "radius": 4,
+        "desc": "+12 dégâts, explosion plus grande"
+      },
+      {
+        "count": 1,
+        "cooldown": -0.3,
+        "desc": "Tapis de bombes"
+      }
+    ]
+  },
+  "orbitBlades": {
+    "name": "Lames orbitales",
+    "description": "Des lames de lumière tournent autour de toi et tranchent les ennemis.",
+    "icon": "icon_orbit",
+    "color": "#ffd95e",
+    "base": {
+      "damage": 7,
+      "count": 2,
+      "radius": 26,
+      "spin": 3.2,
+      "hitInterval": 0.6,
+      "knockback": 35
+    },
+    "bladeHitRadius": 5,
+    "fx": {
+      "offsetY": 4,
+      "frames": 32,
+      "pivotRow": 6,
+      "lean": 0.5,
+      "afterimages": 3,
+      "afterimageStep": 0.14,
+      "afterimageAlpha": 0.5,
+      "haloColor": "#bfe0ff",
+      "haloRadius": 8,
+      "haloAlpha": 0.4,
+      "colors": {
+        "core": "#ffffff",
+        "light": "#e6f2ff",
+        "shade": "#a9c4ec",
+        "guard": "#c7d9f7",
+        "guardDark": "#8ea6d6",
+        "grip": "#7f93c9",
+        "pommel": "#dbe8ff",
+        "outline": "#1b1838",
+        "ghost": "#cfe6ff"
+      }
+    },
+    "upgrades": [
+      {
+        "count": 1,
+        "desc": "+1 lame"
+      },
+      {
+        "damage": 3,
+        "desc": "+3 dégâts"
+      },
+      {
+        "radius": 6,
+        "spin": 0.6,
+        "desc": "Orbite plus large et plus rapide"
+      },
+      {
+        "count": 1,
+        "desc": "+1 lame"
+      },
+      {
+        "damage": 4,
+        "hitInterval": -0.1,
+        "desc": "+4 dégâts, frappe plus souvent"
+      },
+      {
+        "radius": 6,
+        "spin": 0.8,
+        "desc": "Orbite encore plus large et rapide"
+      },
+      {
+        "count": 1,
+        "damage": 5,
+        "desc": "+1 lame, +5 dégâts"
+      }
+    ]
+  },
+  "chainLightning": {
+    "name": "Éclair en chaîne",
+    "description": "Un éclair frappe l’ennemi le plus proche puis rebondit sur ses voisins.",
+    "icon": "icon_chain",
+    "color": "#fff0a8",
+    "base": {
+      "damage": 10,
+      "cooldown": 1.3,
+      "count": 1,
+      "chains": 2,
+      "falloff": 0.85,
+      "range": 120,
+      "jumpRange": 55,
+      "knockback": 20
+    },
+    "minCooldown": 0.4,
+    "fx": {
+      "life": 0.22,
+      "flicker": 0.05,
+      "segment": 8,
+      "jitter": 4,
+      "impactSparks": 4,
+      "colors": {
+        "core": "#ffffff",
+        "light": "#c9f3ff",
+        "mid": "#6fd3ff",
+        "dark": "#2f7fc0"
+      },
+      "haloColor": "#8fdcff",
+      "haloRadius": 8,
+      "haloAlpha": 0.45
+    },
+    "upgrades": [
+      {
+        "chains": 1,
+        "desc": "+1 rebond"
+      },
+      {
+        "damage": 4,
+        "desc": "+4 dégâts"
+      },
+      {
+        "cooldown": -0.3,
+        "desc": "Frappe plus souvent"
+      },
+      {
+        "chains": 1,
+        "jumpRange": 12,
+        "desc": "+1 rebond, sauts plus longs"
+      },
+      {
+        "count": 1,
+        "desc": "+1 éclair par décharge"
+      },
+      {
+        "damage": 5,
+        "falloff": 0.1,
+        "desc": "+5 dégâts, perd moins aux rebonds"
+      },
+      {
+        "chains": 2,
+        "cooldown": -0.25,
+        "desc": "Tempête : +2 rebonds, plus rapide"
+      }
+    ]
+  }
+}

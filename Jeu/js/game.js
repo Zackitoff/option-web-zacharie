@@ -1,0 +1,506 @@
+/* Le jeu : relie l'arène, le joueur, les ennemis, les armes, la caméra et la boucle. */
+G.Game = class {
+  constructor(canvas) {
+    this.canvas = canvas;
+    this.ctx = canvas.getContext('2d');
+    this.camera = new G.Camera();
+    this.arena = new G.Arena(G.CONFIG.arena);
+    this.ambience = new G.Ambience(this.arena);
+    this.grid = new G.SpatialGrid(this.arena.width, this.arena.height, 32);
+    this.effects = new G.Effects();
+    this.projectiles = new G.ProjectileSystem();
+    this.hazards = new G.HazardSystem();
+    this.orbs = new G.XpOrbSystem();
+    this.potions = new G.PotionSystem();
+    this.levelUpScreen = new G.LevelUpScreen();
+
+    this.enemies = [];
+    this.enemyPool = [];
+    this.queryBuffer = [];
+    this.drawList = []; // réutilisée à chaque image pour le tri en profondeur
+
+    // Rayon du plus gros ennemi possible (élite compris) : sert aux recherches dans la grille.
+    const ecfg = G.CONFIG.enemies;
+    this.maxEnemyRadius = Math.max(
+      Math.max(...Object.values(ecfg.types).map((t) => t.radius)) * ecfg.elite.sizeMultiplier,
+      ...G.CONFIG.bosses.map((b) => b.radius),
+    );
+
+    this.debug = G.CONFIG.debug.enabledAtStart;
+    this.debugEl = document.getElementById('debug');
+    this.bannerEl = document.getElementById('banner');
+    this.hud = new G.Hud();
+    this.endTimer = 0; // délai avant l'écran de fin (on voit d'abord le coup final)
+
+    // Écrans à menu.
+    const ui = G.CONFIG.ui;
+    // Titres et boutons en lettres pixel dorées (voir js/ui/pixelText.js).
+    const pt = G.pixelText;
+    pt.apply(document.getElementById('menu-title'), ui.title, { size: 20, scale: 3, spacing: 1 });
+    document.getElementById('menu-sub').textContent = ui.subtitle;
+    pt.apply(document.getElementById('pause-title'), 'PAUSE', { size: 18, scale: 3, spacing: 2 });
+    document.querySelectorAll('.menu-buttons button').forEach((b) => {
+      pt.applyButton(b, b.textContent.trim(), { size: 13, scale: 2, spacing: 1 });
+    });
+    this.menuScreen = new G.Screen('screen-menu', { play: () => this.startGame() });
+    this.pauseScreen = new G.Screen('screen-pause', {
+      resume: () => this.resume(),
+      restart: () => this.startGame(),
+      menu: () => this.goToMenu(),
+    }, () => this.resume());
+    this.endScreen = new G.Screen('screen-end', {
+      replay: () => this.startGame(),
+      menu: () => this.goToMenu(),
+    });
+    // Fenêtre cachée (autre onglet, autre appli) : pause automatique.
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && ui.pauseOnBlur && this.state === 'playing') this.pause();
+    });
+    this.debugTimer = 0;
+    this.scale = 1;
+    this.viewFactor = 1;     // 1 = vue de départ ; 1.5 = on voit 50 % plus loin
+    this.zoomAnim = null;    // transition en cours entre deux crans de zoom
+
+    this.resize();
+    window.addEventListener('resize', () => this.resize());
+    G.input.init(canvas, (cx, cy) => this.toLogical(cx, cy));
+
+    this.goToMenu();
+    this.loop = new G.Loop((dt) => this.update(dt), (alpha) => this.render(alpha));
+  }
+
+  /* Remet tout à zéro pour une nouvelle partie. */
+  reset() {
+    this.player = new G.Player(this.arena.width / 2, this.arena.height / 2);
+    while (this.enemies.length) this.enemyPool.push(this.enemies.pop());
+    this.projectiles.clear();
+    this.hazards.clear();
+    this.orbs.clear();
+    this.potions.clear();
+    this.levelUpScreen.hide();
+    this.zoomAnim = null;
+    this.camera.shakeTime = 0; // nouvelle partie : plus aucun tremblement
+    this.camera.shakeMag = 0;
+    this.viewFactor = 1; // nouvelle partie : retour au zoom de départ, sans transition
+    this.resize();
+    this.kills = 0;
+    this.time = 0;
+    // États : 'menu' | 'playing' | 'paused' | 'levelup' | 'dead' | 'victory'
+    this.state = 'playing';
+    this.endTimer = 0;
+    this.waves = new G.WaveManager(this);
+  }
+
+  /* ---------- Écrans ---------- */
+
+  /* Menu principal : l'arène est affichée en fond, rien ne bouge. */
+  goToMenu() {
+    this.reset();
+    this.state = 'menu';
+    this.bannerEl.classList.remove('show'); // pas de titre « VAGUE 1 » derrière le menu
+    this.hud.show(false);
+    this.pauseScreen.hide();
+    this.endScreen.hide();
+    this.menuScreen.show();
+  }
+
+  /* Nouvelle partie (depuis le menu, la pause ou l'écran de fin). */
+  startGame() {
+    this.menuScreen.hide();
+    this.pauseScreen.hide();
+    this.endScreen.hide();
+    this.reset();
+    this.hud.show(true);
+  }
+
+  pause() {
+    if (this.state !== 'playing') return;
+    this.state = 'paused';
+    this.pauseScreen.show();
+  }
+
+  resume() {
+    if (this.state !== 'paused') return;
+    this.pauseScreen.hide();
+    this.state = 'playing';
+  }
+
+  /* Écran de victoire / défaite avec le résumé de la partie. */
+  showEndScreen() {
+    const ui = G.CONFIG.ui;
+    const won = this.state === 'victory';
+    const el = this.endScreen.el;
+    el.classList.toggle('victory', won);
+    el.classList.toggle('defeat', !won);
+    const $ = (id) => document.getElementById(id);
+    G.pixelText.apply($('end-title'), won ? ui.victoryTitle : ui.defeatTitle,
+      { size: 20, scale: 3, spacing: 1, palette: won ? 'gold' : 'red' });
+    $('end-sub').textContent = won ? ui.victorySub : ui.defeatSub;
+    $('end-time').textContent = G.Hud.formatTime(this.time);
+    $('end-wave').textContent = `${this.waves.number} / ${this.waves.count}`;
+    $('end-level').textContent = `${this.player.level}`;
+    $('end-kills').textContent = `${this.kills}`;
+    G.Hud.fillWeaponSlots($('end-weapons'), this.player, this.player.weapons.length);
+    this.hud.show(false);
+    this.endScreen.show();
+  }
+
+  /* Grand titre temporaire au centre de l'écran. */
+  showBanner(title, subtitle = '') {
+    G.pixelText.apply(document.getElementById('banner-title'), title, { size: 18, scale: 3, spacing: 1 });
+    document.getElementById('banner-sub').textContent = subtitle;
+    document.getElementById('banner-ribbon').hidden = !subtitle;
+    this.bannerEl.classList.remove('show');
+    void this.bannerEl.offsetWidth; // relance l'animation CSS
+    this.bannerEl.classList.add('show');
+  }
+
+  start() {
+    this.loop.start();
+  }
+
+  /* ---------- Ennemis ---------- */
+
+  /* force = true : ignore le plafond d'ennemis (boss). */
+  spawnEnemy(typeId, x, y, elite = false, scale = null, force = false) {
+    if (!force && this.enemies.length >= G.CONFIG.enemies.maxAlive) return null;
+    const e = (this.enemyPool.pop() || new G.Enemy()).init(typeId, x, y, elite, scale);
+    this.enemies.push(e);
+    return e;
+  }
+
+  onEnemyKilled(enemy) {
+    this.kills++;
+    this.waves.onEnemyKilled(enemy);
+    this.orbs.spawn(enemy.x, enemy.y, enemy.xp);
+    this.potions.onEnemyKilled(enemy, this);
+  }
+
+  /* Ouvre l'écran de choix ; s'enchaîne s'il y a plusieurs niveaux gagnés d'un coup. */
+  openLevelUp() {
+    const p = this.player;
+    this.state = 'levelup';
+    const shownLevel = p.level - p.pendingLevelUps + 1;
+    this.levelUpScreen.show(shownLevel, G.upgrades.buildChoices(p), (choice) => {
+      G.upgrades.apply(p, choice);
+      p.pendingLevelUps--;
+      this.state = 'playing';
+    });
+  }
+
+  onVictory() {
+    this.state = 'victory';
+    this.endTimer = G.CONFIG.ui.endScreenDelay;
+  }
+
+  onPlayerDeath() {
+    this.state = 'dead';
+    this.endTimer = G.CONFIG.ui.endScreenDelay;
+  }
+
+  /* Ennemis potentiellement à moins de r du point (à filtrer par distance exacte). */
+  queryEnemies(x, y, r) {
+    return this.grid.query(x, y, r + this.maxEnemyRadius, this.queryBuffer);
+  }
+
+  /* Ennemi vivant le plus proche dont le bord est à moins de maxDist. */
+  findNearestEnemy(x, y, maxDist) {
+    let best = null;
+    let bestD = Infinity;
+    for (const e of this.queryEnemies(x, y, maxDist)) {
+      if (!e.alive) continue;
+      const d = Math.hypot(e.x - x, e.y - y) - e.radius;
+      if (d <= maxDist && d < bestD) {
+        bestD = d;
+        best = e;
+      }
+    }
+    return best;
+  }
+
+  /* Retire les ennemis morts et les remet dans le pool. */
+  cleanupEnemies() {
+    const list = this.enemies;
+    for (let i = list.length - 1; i >= 0; i--) {
+      if (!list[i].alive) {
+        const dead = list[i];
+        list[i] = list[list.length - 1];
+        list.pop();
+        this.enemyPool.push(dead);
+      }
+    }
+  }
+
+  /* ---------- Affichage ---------- */
+
+  /* Agrandissement entier (×2, ×3…) calculé en pixels physiques de l'écran :
+     chaque pixel du jeu devient un carré net. La zone visible s'étend pour
+     remplir toute la fenêtre, quel que soit son format. */
+  /* Facteur d'agrandissement entier pour une vue donnée. */
+  scaleFor(viewFactor) {
+    const d = G.CONFIG.display;
+    const dpr = window.devicePixelRatio || 1;
+    const pw = window.innerWidth * dpr;
+    const ph = window.innerHeight * dpr;
+    return Math.max(1, Math.floor(Math.min(pw / (d.baseWidth * viewFactor), ph / (d.baseHeight * viewFactor))));
+  }
+
+  /* animate = true : transition fluide depuis l'ancien zoom (changement de cran en jeu). */
+  resize(animate = false) {
+    const dpr = window.devicePixelRatio || 1;
+    const pw = window.innerWidth * dpr;
+    const ph = window.innerHeight * dpr;
+    const scale = this.scaleFor(this.viewFactor);
+    if (animate && scale !== this.scale) {
+      // Au début de la transition, on « zoome » le nouveau rendu pour retrouver l'ancien cadrage.
+      this.zoomAnim = { from: this.scale / scale, t: 0 };
+    }
+    const w = Math.ceil(pw / scale);
+    const h = Math.ceil(ph / scale);
+
+    this.scale = scale;
+    this.canvas.width = w;
+    this.canvas.height = h;
+    this.canvas.style.width = `${(w * scale) / dpr}px`;
+    this.canvas.style.height = `${(h * scale) / dpr}px`;
+    // Redimensionner un canvas réinitialise son contexte : on recoupe le lissage.
+    this.ctx.imageSmoothingEnabled = false;
+    this.camera.resize(w, h);
+  }
+
+  toLogical(clientX, clientY) {
+    const r = this.canvas.getBoundingClientRect();
+    return {
+      x: ((clientX - r.left) * this.canvas.width) / r.width,
+      y: ((clientY - r.top) * this.canvas.height) / r.height,
+    };
+  }
+
+  /* ---------- Mise à jour ---------- */
+
+  update(dt) {
+    G.input.poll();
+    this.handleDebugKeys();
+    this.ambience.update(dt); // l'ambiance continue même sur l'écran de défaite / victoire
+
+    const ui = G.CONFIG.ui;
+    const pausePressed = ui.pauseKeys.some((k) => G.input.wasPressed(k)) || G.input.wasPadPressed(ui.pausePadButton);
+    switch (this.state) {
+      case 'menu':
+        this.menuScreen.update(dt, G.input);
+        G.input.endUpdate();
+        return;
+      case 'levelup':
+        this.levelUpScreen.update(dt, G.input);
+        G.input.endUpdate();
+        return;
+      case 'paused':
+        if (pausePressed && this.pauseScreen.lock <= 0) this.resume();
+        else this.pauseScreen.update(dt, G.input);
+        G.input.endUpdate();
+        return;
+      case 'dead':
+      case 'victory':
+        // Le monde continue un instant (effets, coup final), puis l'écran de fin.
+        // La caméra aussi : sinon un tremblement en cours ne s'arrête jamais.
+        this.effects.update(dt);
+        this.camera.update(dt);
+        if (this.endTimer > 0) {
+          this.endTimer -= dt;
+          if (this.endTimer <= 0) this.showEndScreen();
+        } else {
+          this.endScreen.update(dt, G.input);
+          if (G.input.wasPressed('KeyR')) this.startGame();
+        }
+        G.input.endUpdate();
+        return;
+      default:
+        break;
+    }
+    if (pausePressed) {
+      this.pause();
+      G.input.endUpdate();
+      return;
+    }
+
+    this.time += dt;
+    this.player.update(dt, G.input, this.arena);
+    this.waves.update(dt);
+    for (const e of this.enemies) e.update(dt, this);
+
+    this.grid.rebuild(this.enemies);
+    G.collisions.resolveEnemies(this);
+
+    if (this.state === 'playing') {
+      this.player.updateWeapons(dt, this);
+      this.projectiles.update(dt, this);
+      this.hazards.update(dt, this);
+      this.orbs.update(dt, this);
+      this.potions.update(dt, this);
+    }
+    this.effects.update(dt);
+    this.camera.update(dt);
+    this.updateZoom(dt);
+    this.cleanupEnemies();
+    if (this.state === 'playing' && this.player.pendingLevelUps > 0) this.openLevelUp();
+    G.input.endUpdate();
+  }
+
+  handleDebugKeys() {
+    const d = G.CONFIG.debug;
+    if (G.input.wasPressed('F3')) this.debug = !this.debug;
+    if (!this.debug) return;
+    if (G.input.wasPressed(d.levelUpKey)) {
+      const sword = this.player.getWeapon('sword');
+      if (sword) sword.levelUp();
+    }
+    if (G.input.wasPressed(d.burstKey)) {
+      for (let i = 0; i < 50; i++) this.waves.spawnRandom();
+    }
+    if (G.input.wasPressed(d.skipKey)) this.waves.skip();
+    if (G.input.wasPressed(d.levelKey)) this.player.gainXp(this.player.xpToNext - this.player.xp);
+    if (G.input.wasPressed(d.godModeKey)) this.player.god = !this.player.god;
+    if (G.input.wasPressed(d.unlockKey)) {
+      // Débloque la prochaine arme programmée que le joueur n'a pas encore.
+      const id = Object.keys(G.weaponTypes).find((k) => !this.player.getWeapon(k));
+      if (id) this.player.addWeapon(id);
+    }
+  }
+
+  /* Dézoom progressif : calcule la vue voulue et change de cran si besoin. */
+  updateZoom(dt) {
+    const z = G.CONFIG.camera.zoom;
+    if (this.zoomAnim) {
+      this.zoomAnim.t += dt / z.transitionTime;
+      if (this.zoomAnim.t >= 1) this.zoomAnim = null;
+    }
+    if (!z.enabled) return;
+    const w = this.waves;
+    const progress = w.state === 'fight' ? Math.min(1, w.time / w.wave.duration)
+      : (w.state === 'intro' ? 0 : 1);
+    const factor = Math.min(z.max, 1 + z.perWave * (w.index + progress) + (w.state === 'boss' ? z.bossExtra : 0));
+    this.viewFactor = factor;
+    if (this.scaleFor(factor) !== this.scale) this.resize(true);
+  }
+
+  /* Zoom de rendu pendant une transition (1 = aucun). */
+  renderZoom() {
+    if (!this.zoomAnim) return 1;
+    const t = this.zoomAnim.t;
+    const ease = t * t * (3 - 2 * t);
+    return G.math.lerp(this.zoomAnim.from, 1, ease);
+  }
+
+  render(alpha) {
+    const ctx = this.ctx;
+    const cam = this.camera;
+
+    ctx.fillStyle = G.CONFIG.display.voidColor;
+    ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+
+    // Pendant une transition de zoom, la caméra voit une zone plus petite, agrandie de k.
+    const k = this.renderZoom();
+    cam.resize(this.canvas.width / k, this.canvas.height / k);
+
+    const p = this.player.renderPos(alpha);
+    cam.follow(Math.round(p.x), Math.round(p.y), this.arena);
+    // Pas de tremblement quand le jeu est figé (menu, pause, level-up).
+    const frozen = this.state === 'menu' || this.state === 'paused' || this.state === 'levelup';
+    const shake = frozen ? { x: 0, y: 0 } : cam.shakeOffset();
+
+    // --- Monde ---
+    ctx.save();
+    if (k !== 1) ctx.scale(k, k);
+    ctx.translate(-Math.round(cam.x) + shake.x, -Math.round(cam.y) + shake.y);
+    this.arena.draw(ctx);
+    this.ambience.drawLights(ctx, cam);
+    this.orbs.draw(ctx, cam, alpha);
+    this.potions.draw(ctx, cam, this);
+    this.hazards.draw(ctx);
+    this.renderAlpha = alpha; // pour les armes qui suivent la position interpolée du joueur
+    for (const w of this.player.weapons) if (w.drawBelow) w.drawBelow(ctx, this);
+    this.drawEntities(ctx, alpha);
+    this.projectiles.draw(ctx, alpha, this);
+    // Deux passes : les armes « drawOnTop » (ex. lames orbitales) passent par-dessus les autres.
+    for (const w of this.player.weapons) if (!w.drawOnTop) w.draw(ctx, this);
+    for (const w of this.player.weapons) if (w.drawOnTop) w.draw(ctx, this);
+    this.effects.draw(ctx);
+    this.ambience.drawFireflies(ctx, cam);
+    if (this.debug && G.CONFIG.debug.showHitboxes) this.drawHitboxes(alpha);
+    ctx.restore();
+
+    // --- Écran (interface) ---
+    this.drawTouchJoystick();
+    if (this.state !== 'menu') this.hud.update(this);
+    this.updateDebug();
+  }
+
+  /* Dessine joueur et ennemis du plus haut au plus bas de l'écran,
+     pour que ceux « devant » recouvrent ceux « derrière ». */
+  drawEntities(ctx, alpha) {
+    const list = this.drawList;
+    list.length = 0;
+    list.push(this.player);
+    for (const e of this.enemies) {
+      if (e.alive && this.camera.isVisible(e.x, e.y)) list.push(e);
+    }
+    for (const p of this.arena.props) {
+      if (p.isVisible(this.camera)) list.push(p);
+    }
+    // Tri sur la position des « pieds » : ce qui est plus bas passe devant.
+    list.sort((a, b) => a.sortY - b.sortY);
+    for (const o of list) o.draw(ctx, alpha);
+  }
+
+  drawHitboxes(alpha) {
+    const ctx = this.ctx;
+    ctx.lineWidth = 1;
+    const circle = (x, y, r, color) => {
+      ctx.strokeStyle = color;
+      ctx.beginPath();
+      ctx.arc(Math.round(x) + 0.5, Math.round(y) + 0.5, r, 0, Math.PI * 2);
+      ctx.stroke();
+    };
+    const p = this.player.renderPos(alpha);
+    circle(p.x, p.y, this.player.radius, '#5dff7a');
+    for (const e of this.enemies) {
+      if (this.camera.isVisible(e.x, e.y)) circle(e.x, e.y, e.radius, '#ff6b6b');
+    }
+  }
+
+  drawTouchJoystick() {
+    const t = G.input.touch;
+    if (!t.active) return;
+    const ctx = this.ctx;
+    const r = G.CONFIG.input.touchJoystickRadius;
+    ctx.globalAlpha = 0.35;
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.arc(Math.round(t.baseX), Math.round(t.baseY), r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalAlpha = 0.7;
+    ctx.beginPath();
+    ctx.arc(Math.round(t.x), Math.round(t.y), Math.round(r * 0.45), 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+
+  updateDebug() {
+    this.debugEl.hidden = !this.debug;
+    if (!this.debug) return;
+    const now = performance.now();
+    if (now - this.debugTimer < 250) return; // pas besoin de réécrire le texte à chaque image
+    this.debugTimer = now;
+    const pl = this.player;
+    const d = G.CONFIG.debug;
+    this.debugEl.textContent =
+      `FPS ${this.loop.fps}\n` +
+      `PV ${pl.hp}/${pl.maxHp}${pl.god ? '  (invincible)' : ''}\n` +
+      `Ennemis ${this.enemies.length}   Tués ${this.kills}   Projectiles ${this.projectiles.list.length}\n` +
+      `Position ${Math.round(pl.x)}, ${Math.round(pl.y)}   Entrée ${G.input.source}\n` +
+      pl.weapons.map((w) => `${w.cfg.name} niv. ${w.level}/${w.maxLevel}  dégâts ${w.damage}  recharge ${w.cooldown.toFixed(2)}s  portée ${Math.round(w.range)}`).join('\n') + '\n' +
+      `Vague ${this.waves.number} · phase ${this.waves.state} · t=${this.waves.time.toFixed(1)}s\n` +
+      `XP ${pl.xp}/${pl.xpToNext}   Cristaux ${this.orbs.list.length}   Stats ${JSON.stringify(pl.statLevels)}\n` +
+      `F3 masquer · ${d.levelUpKey} épée +1 · ${d.burstKey} +50 ennemis · ${d.godModeKey} invincible · ${d.skipKey} phase suivante · ${d.levelKey} +1 niveau · ${d.unlockKey} nouvelle arme`;
+  }
+};
