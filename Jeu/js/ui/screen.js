@@ -19,7 +19,8 @@ G.Screen = class {
     this.buttons.forEach((btn, i) => {
       // pointermove (et pas pointerenter) : une souris immobile qui se retrouve
       // sous un bouton quand l'écran apparaît ne doit pas changer le choix.
-      btn.addEventListener('pointermove', () => {
+      btn.addEventListener('pointermove', (e) => {
+        if (e.pointerType === 'touch') return; // au doigt : pas de survol
         if (this.selected !== i) this.select(i);
       });
       btn.addEventListener('click', () => {

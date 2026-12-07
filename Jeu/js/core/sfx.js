@@ -46,7 +46,14 @@ G.sfx = {
     const unlock = () => {
       if (this.ctx.state === 'suspended') this.ctx.resume();
     };
-    for (const ev of ['keydown', 'pointerdown', 'touchstart']) window.addEventListener(ev, unlock, { capture: true });
+    for (const ev of ['keydown', 'pointerdown', 'touchstart', 'touchend', 'click']) {
+      window.addEventListener(ev, unlock, { capture: true });
+    }
+    // Appli en arrière-plan (téléphone) : on coupe tout le son, on le rend au retour.
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) this.ctx.suspend();
+      else this.ctx.resume();
+    });
   },
 
   play(key) {

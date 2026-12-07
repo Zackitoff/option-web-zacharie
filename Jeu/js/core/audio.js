@@ -9,10 +9,14 @@
      la musique démarre au premier appui (clavier, souris, toucher, manette).
    - Touche M (muteKeys) ou bouton du menu : coupe / remet la musique.
      Le choix est mémorisé (localStorage).
+   - iPhone / iPad : le volume d'un <audio> ne peut pas être changé par le code.
+     Chaque morceau passe donc par un « gain » Web Audio (contexte de G.sfx),
+     et tous les morceaux sont « amorcés » au premier toucher (sinon iOS
+     refuse de lancer plus tard la musique de la manche suivante).
    Un fichier absent est simplement ignoré.
    ========================================================================== */
 G.audio = {
-  tracks: {},      // clé → { el: HTMLAudioElement, vol: volume actuel (0 à 1) }
+  tracks: {},      // clé → { el: HTMLAudioElement, gain: GainNode ou null, vol: volume actuel (0 à 1) }
   current: null,   // clé du morceau voulu
   duck: false,
   unlocked: false,
@@ -30,16 +34,45 @@ G.audio = {
       el.preload = key === 'menu' ? 'auto' : 'metadata'; // les autres se chargent à la demande
       el.volume = 0;
       el.addEventListener('error', () => console.warn(`[audio] Musique introuvable : ${url}`));
-      this.tracks[key] = { el, vol: 0 };
+      this.tracks[key] = { el, gain: this.route(el), vol: 0 };
     }
     // Première action du joueur : le navigateur autorise enfin le son.
     const unlock = () => {
       if (this.unlocked) return;
       this.unlocked = true;
+      this.prime();
       this.refresh();
     };
-    for (const ev of ['keydown', 'pointerdown', 'touchstart']) window.addEventListener(ev, unlock, { capture: true });
+    for (const ev of ['keydown', 'pointerdown', 'touchstart', 'touchend', 'click']) {
+      window.addEventListener(ev, unlock, { capture: true });
+    }
     this.unlockFromPad = unlock;
+  },
+
+  /* Fait passer le morceau par un gain Web Audio (volume réglable partout, iOS compris). */
+  route(el) {
+    const ctx = G.sfx && G.sfx.ctx;
+    if (!ctx || !ctx.createMediaElementSource) return null;
+    try {
+      const gain = ctx.createGain();
+      gain.gain.value = 0;
+      ctx.createMediaElementSource(el).connect(gain).connect(ctx.destination);
+      el.volume = 1; // c'est le gain qui fait le volume
+      return gain;
+    } catch (e) {
+      return null; // pas grave : on garde el.volume
+    }
+  },
+
+  /* Pendant le premier geste du joueur : lance puis arrête chaque morceau,
+     pour qu'iOS accepte de les jouer plus tard sans nouveau toucher. */
+  prime() {
+    for (const [key, t] of Object.entries(this.tracks)) {
+      if (key === this.current && !this.muted) continue; // celui-là, refresh() le lance
+      const p = t.el.play();
+      if (p && p.then) p.then(() => { if (key !== this.current && t.vol <= 0.001) t.el.pause(); }).catch(() => {});
+      else t.el.pause();
+    }
   },
 
   setMusic(key) {
@@ -81,7 +114,9 @@ G.audio = {
       const goal = key === this.current ? target : 0;
       if (t.vol < goal) t.vol = Math.min(goal, t.vol + step * cfg.musicVolume);
       else if (t.vol > goal) t.vol = Math.max(goal, t.vol - step * cfg.musicVolume);
-      t.el.volume = Math.min(1, Math.max(0, t.vol));
+      const v = Math.min(1, Math.max(0, t.vol));
+      if (t.gain) t.gain.gain.value = v;
+      else t.el.volume = v;
       if (t.vol <= 0.001 && !t.el.paused) t.el.pause();
     }
   },

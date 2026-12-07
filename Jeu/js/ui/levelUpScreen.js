@@ -49,7 +49,8 @@ G.LevelUpScreen = class {
       card.querySelector('.card-title').textContent = c.title;
       card.querySelector('.card-desc').textContent = c.desc;
       // pointermove : une souris immobile sous une carte ne change pas le choix.
-      card.addEventListener('pointermove', () => {
+      card.addEventListener('pointermove', (e) => {
+        if (e.pointerType === 'touch') return; // au doigt : pas de survol
         if (this.selected !== i) this.select(i);
       });
       card.addEventListener('click', () => this.pick(i));

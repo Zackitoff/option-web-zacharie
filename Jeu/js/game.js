@@ -59,6 +59,8 @@ G.Game = class {
       if (document.hidden && ui.pauseOnBlur && this.state === 'playing') this.pause();
     });
     this.updateMusicButtons();
+    // Bouton pause pour le tactile (pas de touche Échap sur un téléphone).
+    document.getElementById('pause-btn').addEventListener('click', () => this.pause());
     this.debugTimer = 0;
     this.scale = 1;
     this.viewFactor = 1;     // 1 = vue de départ ; 1.5 = on voit 50 % plus loin

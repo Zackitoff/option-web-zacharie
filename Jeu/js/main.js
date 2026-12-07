@@ -7,8 +7,8 @@ window.addEventListener('load', async () => {
     return;
   }
   await G.assets.load(G.ASSETS);
+  G.sfx.init(); // avant la musique : elle passe par son contexte audio
   G.audio.init();
-  G.sfx.init();
   await G.pixelText.ready();
   G.game = new G.Game(document.getElementById('game'));
   G.game.start();

@@ -114,8 +114,10 @@ G.pixelText = {
     c.height = src.height;
     c.getContext('2d').drawImage(src, 0, 0);
     c.className = 'pixel-text' + (opts.className ? ` ${opts.className}` : '');
-    c.style.width = `${src.width * scale}px`;
-    c.style.height = `${src.height * scale}px`;
+    // Taille voulue (en px) ; le CSS la réduit si l'écran est trop petit
+    // (téléphone), en gardant les proportions (voir .pixel-text dans style.css).
+    c.style.setProperty('--pw', src.width * scale);
+    c.style.setProperty('--ph', src.height * scale);
     return c;
   },
 

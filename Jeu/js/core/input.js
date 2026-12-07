@@ -36,7 +36,17 @@ G.input = (() => {
     }
   }
 
+  /* Mode tactile (téléphone, tablette) : classe « touch » sur <body>.
+     Le CSS s'en sert pour ne pas « survoler » un bouton d'avance et pour
+     afficher les textes adaptés au doigt. Un clavier ou une souris le retire. */
+  function setTouchMode(on) {
+    document.body.classList.toggle('touch', on);
+  }
+
   function init(canvas, toLogical) {
+    if (window.matchMedia && window.matchMedia('(hover: none) and (pointer: coarse)').matches) setTouchMode(true);
+    window.addEventListener('pointerdown', (e) => setTouchMode(e.pointerType === 'touch' || e.pointerType === 'pen'), true);
+    window.addEventListener('keydown', () => setTouchMode(false), true);
     window.addEventListener('keydown', (e) => {
       if (!keys.has(e.code)) pressed.add(e.code);
       keys.add(e.code);
@@ -134,6 +144,7 @@ G.input = (() => {
     poll,
     wasPadPressed: (i) => padPressed.has(i),
     anyPadButton: () => padPressed.size > 0,
+    isTouch: () => document.body.classList.contains('touch'),
     getMoveVector,
     wasPressed: (code) => pressed.has(code),
     endUpdate: () => pressed.clear(),

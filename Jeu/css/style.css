@@ -19,6 +19,22 @@ html, body {
   height: 100%;
   overflow: hidden;
   background: #000;
+  /* Téléphone : pas de zoom au double appui, pas de rebond, pas de sélection
+     de texte ni de menu « copier » en appui long, pas de flash gris au toucher. */
+  touch-action: manipulation;
+  overscroll-behavior: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Marges de sécurité (encoche et barre d'accueil de l'iPhone). */
+:root {
+  --sat: env(safe-area-inset-top, 0px);
+  --sar: env(safe-area-inset-right, 0px);
+  --sab: env(safe-area-inset-bottom, 0px);
+  --sal: env(safe-area-inset-left, 0px);
 }
 
 #game {
@@ -58,6 +74,10 @@ html, body {
    ========================================================================== */
 .pixel-text {
   display: block;
+  /* Taille voulue (--pw × --ph, posée par pixelText.js), réduite si besoin
+     pour tenir dans l'écran (--maxw) ou dans une hauteur max (--maxh). */
+  width: min(calc(var(--pw) * 1px), var(--maxw, 94vw), calc(var(--pw) / var(--ph) * var(--maxh, 10000px)));
+  height: auto;
   image-rendering: pixelated;
   image-rendering: crisp-edges;
 }
@@ -292,8 +312,8 @@ html, body {
 /* --- Haut gauche : PV, niveau, armes --- */
 #hud-left {
   position: absolute;
-  top: 22px;
-  left: 14px;
+  top: calc(22px + var(--sat));
+  left: calc(14px + var(--sal));
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -408,7 +428,7 @@ html, body {
 /* --- Haut centre : vague, chrono, boss --- */
 #hud-center {
   position: absolute;
-  top: 18px;
+  top: calc(18px + var(--sat));
   left: 50%;
   transform: translateX(-50%);
   display: flex;
@@ -439,7 +459,7 @@ html, body {
 /* Barre du boss : en bas au centre, loin du reste du HUD. */
 #boss-bar {
   position: absolute;
-  bottom: 22px;
+  bottom: calc(22px + var(--sab));
   left: 50%;
   transform: translateX(-50%);
   width: min(620px, 80vw);
@@ -489,8 +509,8 @@ html, body {
 /* --- Haut droite : ennemis vaincus, temps --- */
 #hud-right {
   position: absolute;
-  top: 22px;
-  right: 14px;
+  top: calc(22px + var(--sat));
+  right: calc(14px + var(--sar));
   display: flex;
   flex-direction: column;
   align-items: flex-end;
@@ -697,4 +717,316 @@ html, body {
 .end-weapons {
   display: flex;
   gap: 8px;
+}
+
+/* ==========================================================================
+   TACTILE ET PETITS ÉCRANS (téléphone)
+   ========================================================================== */
+
+/* Textes propres au clavier ou au doigt. */
+.touch-only {
+  display: none !important;
+}
+
+body.touch .touch-only {
+  display: revert !important;
+}
+
+body.touch .kb {
+  display: none !important;
+}
+
+/* Au doigt, rien n'est « survolé » d'avance : seule l'action principale
+   (JOUER, REPRENDRE, REJOUER) est en rouge ; le reste s'allume quand on appuie. */
+body.touch .menu-buttons button.selected {
+  border-image-source: url(../assets/ui/button.png?v=d297da74);
+}
+
+body.touch .menu-buttons button.selected::before,
+body.touch .menu-buttons button.selected::after {
+  display: none;
+}
+
+body.touch .menu-buttons button.selected .pt-on {
+  display: none;
+}
+
+body.touch .menu-buttons button.selected .pt-off {
+  display: block;
+}
+
+body.touch .menu-buttons button.primary,
+body.touch .menu-buttons button:active {
+  border-image-source: url(../assets/ui/button_on.png?v=537b8c1b);
+}
+
+body.touch .menu-buttons button.primary .pt-off,
+body.touch .menu-buttons button:active .pt-off {
+  display: none;
+}
+
+body.touch .menu-buttons button.primary .pt-on,
+body.touch .menu-buttons button:active .pt-on {
+  display: block;
+}
+
+body.touch .card.selected {
+  border-image-source: url(../assets/ui/panel_silver.png?v=003a8c0e);
+  transform: none;
+}
+
+body.touch .card:active {
+  border-image-source: url(../assets/ui/panel.png?v=b2025915);
+  transform: translateY(-4px);
+}
+
+body.touch .card-key {
+  display: none;
+}
+
+/* Bouton pause (tactile) : petit bouton de pierre avec deux barres. */
+#pause-btn {
+  position: absolute;
+  top: calc(12px + var(--sat));
+  right: calc(10px + var(--sar));
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+  border: 15px solid transparent;
+  border-image: url(../assets/ui/button.png?v=d297da74) 5 fill / 15px stretch;
+  background: none;
+  image-rendering: pixelated;
+  pointer-events: auto;
+  cursor: pointer;
+  filter: drop-shadow(3px 3px 0 rgba(18, 14, 26, 0.7));
+}
+
+body.touch #pause-btn {
+  display: flex !important;
+}
+
+#pause-btn span {
+  width: 5px;
+  height: 16px;
+  background: #e8d5a8;
+  box-shadow: 0 0 0 2px #120e1a;
+}
+
+#pause-btn:active {
+  border-image-source: url(../assets/ui/button_on.png?v=537b8c1b);
+}
+
+/* Le bouton pause prend le coin : le compteur passe dessous. */
+body.touch #hud-right {
+  top: calc(70px + var(--sat));
+}
+
+/* ---------- Téléphone (écran étroit) ---------- */
+@media (max-width: 600px) {
+  /* HUD : PV à gauche, vague et chrono à droite (à côté du bouton pause). */
+  #hp-track {
+    width: 36vw;
+  }
+
+  #hud-center {
+    left: auto;
+    right: calc(14px + var(--sar));
+    transform: none;
+    align-items: flex-end;
+  }
+
+  body.touch #hud-center {
+    right: calc(66px + var(--sar));
+  }
+
+  #hud-right {
+    top: calc(76px + var(--sat));
+  }
+
+  #wave-timer {
+    font-size: 24px;
+  }
+
+  #wave-label {
+    font-size: 12px;
+  }
+
+  .weapon-slot {
+    width: 36px;
+    height: 36px;
+  }
+
+  .slot-icon,
+  .slot-icon img {
+    width: 28px;
+    height: 28px;
+  }
+
+  /* Écrans : boutons à la largeur de l'écran, ruban qui peut passer à la ligne. */
+  .screen {
+    gap: 8px;
+    padding: 0 3vw;
+  }
+
+  .menu-buttons button {
+    min-width: min(300px, 78vw);
+  }
+
+  .menu-buttons .button-row {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .menu-buttons .button-row button {
+    min-width: min(300px, 78vw);
+  }
+
+  .menu-buttons button .pixel-text {
+    --maxw: 100%;
+  }
+
+  .ribbon {
+    max-width: 94vw;
+    box-sizing: border-box;
+    white-space: normal;
+    text-align: center;
+    font-size: 14px;
+    line-height: 1.15;
+  }
+
+  .ui-crest {
+    width: 64px;
+    height: 72px;
+  }
+
+  .controls {
+    max-width: 92vw;
+    box-sizing: border-box;
+    font-size: 14px;
+  }
+
+  .controls b {
+    min-width: 100px;
+  }
+
+  .screen .panel {
+    padding: 4px 6px 8px;
+  }
+
+  .screen .end-stats {
+    grid-template-columns: 1fr;
+    gap: 6px;
+    min-width: 60vw;
+  }
+}
+
+/* ---------- Cartes compactes : icône à gauche, texte à droite ---------- */
+@media (max-width: 600px), (max-height: 500px) {
+  #lu-cards {
+    flex-direction: column;
+    gap: 10px;
+    margin: 8px 0 4px;
+  }
+
+  .card {
+    width: min(92vw, 440px);
+    min-height: 0;
+    padding: 0 2px;
+    display: grid;
+    grid-template-columns: 48px 1fr;
+    column-gap: 12px;
+    row-gap: 2px;
+    align-items: center;
+    text-align: left;
+  }
+
+  .card-icon {
+    grid-row: 1 / span 3;
+  }
+
+  .card-title {
+    font-size: 18px;
+  }
+
+  .card-desc {
+    font-size: 14px;
+    line-height: 1.25;
+  }
+
+  .card.selected {
+    transform: translateX(4px);
+  }
+}
+
+/* ---------- Téléphone couché (écran bas) ---------- */
+@media (max-height: 500px) {
+  .screen-title,
+  .lu-title,
+  #banner-title {
+    --maxh: 54px;
+  }
+
+  .ui-divider,
+  .screen-menu .controls {
+    display: none;
+  }
+
+  .ribbon {
+    height: 48px;
+    padding-bottom: 12px;
+    font-size: 14px;
+  }
+
+  .menu-buttons {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .menu-buttons .button-row {
+    flex-direction: row;
+  }
+
+  .menu-buttons button,
+  .menu-buttons .button-row button {
+    min-width: 0;
+    height: 52px;
+  }
+
+  .screen .panel .menu-buttons {
+    max-width: 80vw;
+  }
+
+  #lu-cards {
+    flex-direction: row;
+  }
+
+  .card {
+    width: 30vw;
+  }
+
+  .card-desc {
+    font-size: 13px;
+  }
+
+  /* Écran de fin : plus serré pour que les boutons restent visibles. */
+  .screen {
+    gap: 6px;
+  }
+
+  .screen .end-stats {
+    gap: 2px 30px;
+    padding: 0 12px;
+  }
+
+  .end-stats div {
+    font-size: 14px;
+  }
+
+  .end-stats b {
+    font-size: 15px;
+  }
 }
