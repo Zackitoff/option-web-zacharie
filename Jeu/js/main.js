@@ -13,3 +13,8 @@ window.addEventListener('load', async () => {
   G.game = new G.Game(document.getElementById('game'));
   G.game.start();
 });
+
+/* Appli (PWA) : mode hors-ligne, voir sw.js. Pas en ouvrant le fichier directement. */
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  navigator.serviceWorker.register('sw.js').catch(() => { /* pas grave : le jeu marche quand même */ });
+}
