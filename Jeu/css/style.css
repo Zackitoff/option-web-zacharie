@@ -600,6 +600,29 @@ html, body {
   display: block;
 }
 
+/* Petits boutons côte à côte (musique, bruitages). */
+.menu-buttons .button-row {
+  display: flex;
+  gap: 14px;
+}
+
+.menu-buttons .button-row button {
+  min-width: 0;
+  height: 54px;
+}
+
+.menu-buttons .button-row button.selected::before,
+.menu-buttons .button-row button.selected::after {
+  display: none;
+}
+
+/* Petits écrans : on retire le blason pour que tout tienne. */
+@media (max-height: 720px) {
+  .ui-crest {
+    display: none;
+  }
+}
+
 /* Petites épées pixel de part et d'autre du bouton choisi. */
 .menu-buttons button.selected::before,
 .menu-buttons button.selected::after {

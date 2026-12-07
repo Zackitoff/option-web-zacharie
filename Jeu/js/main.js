@@ -8,6 +8,7 @@ window.addEventListener('load', async () => {
   }
   await G.assets.load(G.ASSETS);
   G.audio.init();
+  G.sfx.init();
   await G.pixelText.ready();
   G.game = new G.Game(document.getElementById('game'));
   G.game.start();

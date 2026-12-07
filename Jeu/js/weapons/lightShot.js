@@ -60,6 +60,7 @@ G.LightShot = class extends G.Weapon {
     // Cible morte entre-temps : on reprend le plus proche.
     if (!target || !target.alive) target = game.findNearestEnemy(o.x, o.y, this.range);
     if (!target) return;
+    G.sfx.play('lightShot');
     const s = this.stats;
     // Visée avec un peu d'anticipation sur le déplacement de la cible.
     const d = Math.hypot(target.x - o.x, target.y - o.y);

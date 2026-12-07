@@ -116,7 +116,7 @@ Les autres champs sont des réglages généraux : `maxAlive`, `spawnMargin`, `fr
 - `bossDrop` : nombre de potions lâchées par un boss vaincu.
 - `glowColor` / `textColor` : couleur de la lueur et du « +PV ».
 
-## `audio.json` : la musique
+## `audio.json` : la musique et les bruitages
 
 - `musicVolume` : volume de la musique (0 à 1).
 - `fadeTime` : durée du fondu entre deux morceaux (secondes).
@@ -127,7 +127,16 @@ Les autres champs sont des réglages généraux : `maxAlive`, `spawnMargin`, `fr
   - `wave1`, `wave2`, `wave3` : pendant chaque vague. S'il y a plus de vagues que de morceaux, le dernier est réutilisé.
   - `boss` : pendant les combats de boss.
 
-Un morceau absent est ignoré (pas de musique à ce moment-là). Les navigateurs bloquent le son jusqu'à la première touche ou au premier clic : c'est normal que le menu soit muet tant qu'on n'a rien appuyé.
+- `sfxVolume` : volume général des bruitages (0 à 1).
+- **`sfx`** : les bruitages. Chacun a :
+  - `file` : le fichier son ;
+  - `volume` : son volume (0 à 1) ;
+  - `pitch` : variation de hauteur au hasard (0.1 = ±10 %), pour que les sons répétés ne soient pas tous identiques ;
+  - `minInterval` : délai minimum entre deux lectures (secondes) ;
+  - `maxVoices` : nombre maximum de lectures en même temps.
+  - Clés utilisées par le jeu : `enemyDeath` (ennemi tué), `lightShot` (tir d'orbe), `forceFieldOn` (le champ de force apparaît), `orbitBladesAppear` (lames orbitales obtenues ou lame en plus).
+
+Un morceau ou un bruitage absent est ignoré. Les navigateurs bloquent le son jusqu'à la première touche ou au premier clic : c'est normal que le menu soit muet tant qu'on n'a rien appuyé.
 
 ## `assets.json` : les images
 

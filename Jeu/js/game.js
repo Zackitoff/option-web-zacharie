@@ -42,11 +42,12 @@ G.Game = class {
     document.querySelectorAll('.menu-buttons button').forEach((b) => {
       pt.applyButton(b, b.textContent.trim(), { size: 13, scale: 2, spacing: 1 });
     });
-    this.menuScreen = new G.Screen('screen-menu', { play: () => this.startGame(), music: () => this.toggleMusic() });
+    this.menuScreen = new G.Screen('screen-menu', { play: () => this.startGame(), music: () => this.toggleMusic(), sfx: () => this.toggleSfx() });
     this.pauseScreen = new G.Screen('screen-pause', {
       resume: () => this.resume(),
       restart: () => this.startGame(),
       music: () => this.toggleMusic(),
+      sfx: () => this.toggleSfx(),
       menu: () => this.goToMenu(),
     }, () => this.resume());
     this.endScreen = new G.Screen('screen-end', {
@@ -173,6 +174,7 @@ G.Game = class {
 
   onEnemyKilled(enemy) {
     this.kills++;
+    G.sfx.play('enemyDeath');
     this.waves.onEnemyKilled(enemy);
     this.orbs.spawn(enemy.x, enemy.y, enemy.xp);
     this.potions.onEnemyKilled(enemy, this);
@@ -374,12 +376,20 @@ G.Game = class {
     this.updateMusicButtons();
   }
 
-  /* Texte des boutons « MUSIQUE : OUI / NON » (lettres pixel). */
+  toggleSfx() {
+    G.sfx.toggleMute();
+    this.updateMusicButtons();
+  }
+
+  /* Texte des boutons « MUSIQUE / BRUITAGES : OUI / NON » (lettres pixel). */
   updateMusicButtons() {
-    const label = `MUSIQUE : ${G.audio.muted ? 'NON' : 'OUI'}`;
-    document.querySelectorAll('button[data-action="music"]').forEach((b) => {
-      G.pixelText.applyButton(b, label, { size: 13, scale: 2, spacing: 1 });
-    });
+    const set = (action, label) => {
+      document.querySelectorAll(`button[data-action="${action}"]`).forEach((b) => {
+        G.pixelText.applyButton(b, label, { size: 13, scale: 2, spacing: 1 });
+      });
+    };
+    set('music', `MUSIQUE : ${G.audio.muted ? 'NON' : 'OUI'}`);
+    set('sfx', `BRUITAGES : ${G.sfx.muted ? 'NON' : 'OUI'}`);
   }
 
   handleDebugKeys() {

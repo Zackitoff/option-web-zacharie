@@ -15,6 +15,15 @@ G.OrbitBlades = class extends G.Weapon {
     this.time = 0;
     this.nextHit = new Map(); // ennemi → moment où il peut être retouché
     this.pruneTimer = 0;
+    G.sfx.play('orbitBladesAppear'); // arme obtenue : les lames apparaissent
+  }
+
+  /* Une lame de plus : on rejoue le son d'apparition. */
+  levelUp() {
+    const before = this.stats.count;
+    const ok = super.levelUp();
+    if (ok && this.stats.count > before) G.sfx.play('orbitBladesAppear');
+    return ok;
   }
 
   get range() {

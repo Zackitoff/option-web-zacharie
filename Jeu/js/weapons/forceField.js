@@ -21,6 +21,7 @@ G.ForceField = class extends G.Weapon {
     this.time = 0;         // horloge de l'animation
     this.pulse = 0;        // éclat de l'anneau après un impact
     this.ringCache = new Map();
+    G.sfx.play('forceFieldOn'); // première apparition (arme obtenue)
   }
 
   /* Rayon effectif (agrandi par la statistique « zone » du joueur). */
@@ -62,6 +63,7 @@ G.ForceField = class extends G.Weapon {
       }
     } else if (this.timer <= 0) {
       this.state = 'active';
+      G.sfx.play('forceFieldOn');
       this.timer = this.stats.duration;
       this.tickTimer = 0;
     }

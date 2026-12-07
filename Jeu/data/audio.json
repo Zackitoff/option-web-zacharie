@@ -2,12 +2,46 @@
   "musicVolume": 0.6,
   "fadeTime": 1.2,
   "duckVolume": 0.35,
-  "muteKeys": ["KeyM", "Semicolon"],
+  "muteKeys": [
+    "KeyM",
+    "Semicolon"
+  ],
   "music": {
     "menu": "assets/music/menu.mp3",
     "wave1": "assets/music/manche1.mp3",
     "wave2": "assets/music/manche2.mp3",
     "wave3": "assets/music/manche3.mp3",
     "boss": "assets/music/boss.mp3"
+  },
+  "sfxVolume": 0.7,
+  "sfx": {
+    "enemyDeath": {
+      "file": "assets/sounds/kill.mp3",
+      "volume": 0.5,
+      "pitch": 0.12,
+      "minInterval": 0.05,
+      "maxVoices": 6
+    },
+    "lightShot": {
+      "file": "assets/sounds/lightshot.mp3",
+      "volume": 0.45,
+      "pitch": 0.08,
+      "minInterval": 0.04,
+      "maxVoices": 4
+    },
+    "forceFieldOn": {
+      "file": "assets/sounds/champdeforcequiapparait.mp3",
+      "volume": 0.6,
+      "pitch": 0,
+      "minInterval": 0.3,
+      "maxVoices": 1
+    },
+    "orbitBladesAppear": {
+      "file": "assets/sounds/lameorbitalapparait.mp3",
+      "volume": 0.7,
+      "pitch": 0,
+      "minInterval": 0.3,
+      "maxVoices": 1
+    }
   }
 }
