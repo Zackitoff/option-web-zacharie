@@ -1,6 +1,6 @@
 # Données du jeu (JSON)
 
-Ces fichiers contiennent le **contenu** du jeu : armes, cartes, ennemis, vagues, boss, objets et images.
+Ces fichiers contiennent le **contenu** du jeu : armes, cartes, ennemis, vagues, boss, objets, musique et images.
 Tu peux les modifier sans toucher au code. Recharge la page pour voir le changement.
 
 > **Lancer le jeu :** double-clique sur `lancer-jeu.bat` (à la racine du dossier `Jeu`).
@@ -115,6 +115,19 @@ Les autres champs sont des réglages généraux : `maxAlive`, `spawnMargin`, `fr
 - `eliteDropChance` : probabilité qu'une élite en lâche une (0 à 1).
 - `bossDrop` : nombre de potions lâchées par un boss vaincu.
 - `glowColor` / `textColor` : couleur de la lueur et du « +PV ».
+
+## `audio.json` : la musique
+
+- `musicVolume` : volume de la musique (0 à 1).
+- `fadeTime` : durée du fondu entre deux morceaux (secondes).
+- `duckVolume` : volume gardé en pause et pendant le choix de carte (0.35 = 35 %).
+- `muteKeys` : touches pour couper / remettre la musique (`KeyM` = M en QWERTY, `Semicolon` = M en AZERTY).
+- **`music`** : un fichier par moment du jeu.
+  - `menu` : menu principal et écran de fin.
+  - `wave1`, `wave2`, `wave3` : pendant chaque vague. S'il y a plus de vagues que de morceaux, le dernier est réutilisé.
+  - `boss` : pendant les combats de boss.
+
+Un morceau absent est ignoré (pas de musique à ce moment-là). Les navigateurs bloquent le son jusqu'à la première touche ou au premier clic : c'est normal que le menu soit muet tant qu'on n'a rien appuyé.
 
 ## `assets.json` : les images
 

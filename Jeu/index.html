@@ -31,7 +31,7 @@
     <div id="hud-right">
       <div class="hud-stat"><span class="hud-stat-label">VAINCUS</span><span id="kills"></span></div>
       <div class="hud-stat"><span class="hud-stat-label">TEMPS</span><span id="run-time"></span></div>
-      <div class="hud-pause-hint">Échap : pause</div>
+      <div class="hud-pause-hint">Échap : pause · M : musique</div>
     </div>
   </div>
   <div id="banner"><div id="banner-title"></div><div class="ribbon" id="banner-ribbon"><span id="banner-sub"></span></div></div>
@@ -50,6 +50,7 @@
     <div class="ribbon"><span id="menu-sub"></span></div>
     <div class="menu-buttons">
       <button data-action="play">JOUER</button>
+      <button data-action="music">MUSIQUE : OUI</button>
     </div>
     <img class="ui-divider" src="assets/ui/divider.png" alt="">
     <div class="controls panel silver">
@@ -57,6 +58,7 @@
       <div><b>Attaquer</b> automatique</div>
       <div><b>Améliorations</b> 1 · 2 · 3 ou ← → puis Entrée</div>
       <div><b>Pause</b> Échap · P · Start</div>
+      <div><b>Musique</b> M pour couper / remettre</div>
     </div>
   </div>
 
@@ -68,6 +70,7 @@
       <div class="menu-buttons">
         <button data-action="resume">REPRENDRE</button>
         <button data-action="restart">RECOMMENCER</button>
+        <button data-action="music">MUSIQUE : OUI</button>
         <button data-action="menu">MENU PRINCIPAL</button>
       </div>
     </div>
@@ -98,6 +101,7 @@
   <script src="js/core/assets.js"></script>
   <script src="js/core/data.js"></script>
   <script src="js/core/input.js"></script>
+  <script src="js/core/audio.js"></script>
   <script src="js/core/camera.js"></script>
   <script src="js/core/loop.js"></script>
   <script src="js/systems/effects.js"></script>

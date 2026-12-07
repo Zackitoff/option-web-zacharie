@@ -133,6 +133,7 @@ G.input = (() => {
     init,
     poll,
     wasPadPressed: (i) => padPressed.has(i),
+    anyPadButton: () => padPressed.size > 0,
     getMoveVector,
     wasPressed: (code) => pressed.has(code),
     endUpdate: () => pressed.clear(),

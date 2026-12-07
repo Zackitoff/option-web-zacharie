@@ -15,6 +15,7 @@ G.data = {
     waves: 'data/waves.json',
     bosses: 'data/bosses.json',
     items: 'data/items.json',
+    audio: 'data/audio.json',
     assets: 'data/assets.json',
   },
 
@@ -48,6 +49,7 @@ G.data = {
     C.bossPatterns = d.bosses.patterns;
     C.bossTransition = d.bosses.transition;
     C.items = d.items;
+    C.audio = d.audio;
     G.ASSETS = d.assets;
   },
 

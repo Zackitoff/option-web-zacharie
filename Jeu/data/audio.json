@@ -1,0 +1,13 @@
+{
+  "musicVolume": 0.6,
+  "fadeTime": 1.2,
+  "duckVolume": 0.35,
+  "muteKeys": ["KeyM", "Semicolon"],
+  "music": {
+    "menu": "assets/music/menu.mp3",
+    "wave1": "assets/music/manche1.mp3",
+    "wave2": "assets/music/manche2.mp3",
+    "wave3": "assets/music/manche3.mp3",
+    "boss": "assets/music/boss.mp3"
+  }
+}

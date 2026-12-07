@@ -8,6 +8,7 @@
      data/waves.json    déroulement des vagues
      data/bosses.json   boss, leurs phases et leurs attaques
      data/items.json    objets au sol (potions de soin)
+     data/audio.json    musique (morceaux, volume, fondus)
      data/assets.json   liste des images (sprites)
    Ils sont chargés au démarrage (js/core/data.js) et rangés dans G.CONFIG,
    comme le reste : les scripts lisent toujours G.CONFIG.

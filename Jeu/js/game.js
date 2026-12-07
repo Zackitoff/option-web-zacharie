@@ -42,10 +42,11 @@ G.Game = class {
     document.querySelectorAll('.menu-buttons button').forEach((b) => {
       pt.applyButton(b, b.textContent.trim(), { size: 13, scale: 2, spacing: 1 });
     });
-    this.menuScreen = new G.Screen('screen-menu', { play: () => this.startGame() });
+    this.menuScreen = new G.Screen('screen-menu', { play: () => this.startGame(), music: () => this.toggleMusic() });
     this.pauseScreen = new G.Screen('screen-pause', {
       resume: () => this.resume(),
       restart: () => this.startGame(),
+      music: () => this.toggleMusic(),
       menu: () => this.goToMenu(),
     }, () => this.resume());
     this.endScreen = new G.Screen('screen-end', {
@@ -56,6 +57,7 @@ G.Game = class {
     document.addEventListener('visibilitychange', () => {
       if (document.hidden && ui.pauseOnBlur && this.state === 'playing') this.pause();
     });
+    this.updateMusicButtons();
     this.debugTimer = 0;
     this.scale = 1;
     this.viewFactor = 1;     // 1 = vue de départ ; 1.5 = on voit 50 % plus loin
@@ -281,6 +283,11 @@ G.Game = class {
   update(dt) {
     G.input.poll();
     this.handleDebugKeys();
+    // M : KeyM en QWERTY, Semicolon en AZERTY (les touches sont lues par position).
+    if (G.CONFIG.audio.muteKeys.some((k) => G.input.wasPressed(k))) this.toggleMusic();
+    G.audio.setMusic(this.musicKey());
+    G.audio.setDuck(this.state === 'paused' || this.state === 'levelup');
+    G.audio.update(dt);
     this.ambience.update(dt); // l'ambiance continue même sur l'écran de défaite / victoire
 
     const ui = G.CONFIG.ui;
@@ -344,6 +351,35 @@ G.Game = class {
     this.cleanupEnemies();
     if (this.state === 'playing' && this.player.pendingLevelUps > 0) this.openLevelUp();
     G.input.endUpdate();
+  }
+
+  /* ---------- Musique ---------- */
+
+  /* Morceau qui correspond à la situation (clés de data/audio.json). */
+  musicKey() {
+    if (this.state === 'menu') return 'menu';
+    if (this.state === 'dead' || this.state === 'victory') {
+      return this.endScreen.isOpen ? 'menu' : null; // silence, puis musique du menu sur l'écran de fin
+    }
+    const w = this.waves;
+    if (w.state === 'boss') return 'boss';
+    if (w.state === 'cleared' || w.state === 'done') return null; // petite respiration entre deux vagues
+    // Musique de la vague (s'il y a plus de vagues que de morceaux, on reprend le dernier).
+    for (let n = w.number; n >= 1; n--) if (G.audio.tracks[`wave${n}`]) return `wave${n}`;
+    return null;
+  }
+
+  toggleMusic() {
+    G.audio.toggleMute();
+    this.updateMusicButtons();
+  }
+
+  /* Texte des boutons « MUSIQUE : OUI / NON » (lettres pixel). */
+  updateMusicButtons() {
+    const label = `MUSIQUE : ${G.audio.muted ? 'NON' : 'OUI'}`;
+    document.querySelectorAll('button[data-action="music"]').forEach((b) => {
+      G.pixelText.applyButton(b, label, { size: 13, scale: 2, spacing: 1 });
+    });
   }
 
   handleDebugKeys() {
