@@ -13,7 +13,7 @@ G.assets = {
         this.images[key] = null;
         resolve();
       };
-      img.src = src;
+      img.src = G.versioned(src);
     }));
     return Promise.all(jobs);
   },

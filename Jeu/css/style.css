@@ -65,7 +65,7 @@ html, body {
 /* Cadre doré à gemmes (coins 10 px → 30 px à l'écran). */
 .panel {
   border: 30px solid transparent;
-  border-image: url(../assets/ui/panel.png) 10 fill / 30px stretch;
+  border-image: url(../assets/ui/panel.png?v=b2025915) 10 fill / 30px stretch;
   image-rendering: pixelated;
   filter: drop-shadow(6px 6px 0 rgba(18, 14, 26, 0.7));
 }
@@ -78,7 +78,7 @@ html, body {
   border-style: solid;
   border-color: transparent;
   border-width: 0 36px;
-  border-image: url(../assets/ui/banner.png) 0 12 fill / 0 36px stretch;
+  border-image: url(../assets/ui/banner.png?v=8f1e24d1) 0 12 fill / 0 36px stretch;
   image-rendering: pixelated;
   display: flex;
   align-items: center;
@@ -170,7 +170,7 @@ html, body {
   align-items: center;
   gap: 8px;
   border: 30px solid transparent;
-  border-image: url(../assets/ui/panel_silver.png) 10 fill / 30px stretch;
+  border-image: url(../assets/ui/panel_silver.png?v=003a8c0e) 10 fill / 30px stretch;
   background: none;
   image-rendering: pixelated;
   color: #fff;
@@ -182,7 +182,7 @@ html, body {
 }
 
 .card.selected {
-  border-image-source: url(../assets/ui/panel.png);
+  border-image-source: url(../assets/ui/panel.png?v=b2025915);
   transform: translateY(-8px);
 }
 
@@ -580,7 +580,7 @@ html, body {
   align-items: center;
   justify-content: center;
   border: 15px solid transparent;
-  border-image: url(../assets/ui/button.png) 5 fill / 15px stretch;
+  border-image: url(../assets/ui/button.png?v=d297da74) 5 fill / 15px stretch;
   background: none;
   image-rendering: pixelated;
   cursor: pointer;
@@ -588,7 +588,7 @@ html, body {
 }
 
 .menu-buttons button.selected {
-  border-image-source: url(../assets/ui/button_on.png);
+  border-image-source: url(../assets/ui/button_on.png?v=537b8c1b);
 }
 
 .menu-buttons button .pt-on,
@@ -624,7 +624,7 @@ html, body {
 }
 
 .panel.silver {
-  border-image-source: url(../assets/ui/panel_silver.png);
+  border-image-source: url(../assets/ui/panel_silver.png?v=003a8c0e);
 }
 
 .controls {

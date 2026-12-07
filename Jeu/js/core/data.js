@@ -23,7 +23,7 @@ G.data = {
     const entries = await Promise.all(Object.entries(this.files).map(async ([key, url]) => {
       let response;
       try {
-        response = await fetch(url, { cache: 'no-cache' });
+        response = await fetch(G.versioned(url), { cache: 'no-cache' });
       } catch (err) {
         throw new Error(`Impossible de lire ${url}.`);
       }

@@ -17,6 +17,14 @@
 
 window.G = window.G || {};
 
+/* Adresse d'un fichier avec son numéro de version (« ?v=… »), pour que le
+   navigateur ne garde pas une vieille copie en cache après une mise en ligne.
+   Les numéros sont calculés par tools/version.py (window.FILE_VERSIONS). */
+G.versioned = (url) => {
+  const v = window.FILE_VERSIONS && window.FILE_VERSIONS[url];
+  return v ? `${url}?v=${v}` : url;
+};
+
 G.CONFIG = {
   display: {
     // Résolution « logique » de référence. Le jeu est agrandi d'un facteur

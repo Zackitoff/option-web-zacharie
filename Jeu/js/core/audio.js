@@ -25,7 +25,7 @@ G.audio = {
     } catch (e) { /* stockage indisponible : on garde la valeur par défaut */ }
     for (const [key, url] of Object.entries(cfg.music)) {
       const el = new Audio();
-      el.src = url;
+      el.src = G.versioned(url);
       el.loop = true;
       el.preload = key === 'menu' ? 'auto' : 'metadata'; // les autres se chargent à la demande
       el.volume = 0;
