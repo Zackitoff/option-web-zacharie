@@ -42,7 +42,7 @@ G.Game = class {
     document.querySelectorAll('.menu-buttons button').forEach((b) => {
       pt.applyButton(b, b.textContent.trim(), { size: 13, scale: 2, spacing: 1 });
     });
-    this.menuScreen = new G.Screen('screen-menu', { play: () => this.startGame(), music: () => this.toggleMusic(), sfx: () => this.toggleSfx() });
+    this.menuScreen = new G.Screen('screen-menu', { play: () => this.startGame(true), music: () => this.toggleMusic(), sfx: () => this.toggleSfx() });
     this.pauseScreen = new G.Screen('screen-pause', {
       resume: () => this.resume(),
       restart: () => this.startGame(),
@@ -76,6 +76,8 @@ G.Game = class {
 
   /* Remet tout à zéro pour une nouvelle partie. */
   reset() {
+    if (this.cutscene) this.cutscene.close(); // retour au menu pendant une cinématique
+    this.cutscene = null;
     this.player = new G.Player(this.arena.width / 2, this.arena.height / 2);
     while (this.enemies.length) this.enemyPool.push(this.enemies.pop());
     this.projectiles.clear();
@@ -90,7 +92,7 @@ G.Game = class {
     this.resize();
     this.kills = 0;
     this.time = 0;
-    // États : 'menu' | 'playing' | 'paused' | 'levelup' | 'dead' | 'victory'
+    // États : 'menu' | 'playing' | 'paused' | 'levelup' | 'story' (cinématique) | 'dead' | 'victory'
     this.state = 'playing';
     this.endTimer = 0;
     this.waves = new G.WaveManager(this);
@@ -109,13 +111,49 @@ G.Game = class {
     this.menuScreen.show();
   }
 
-  /* Nouvelle partie (depuis le menu, la pause ou l'écran de fin). */
-  startGame() {
+  /* Nouvelle partie (depuis le menu, la pause ou l'écran de fin).
+     withIntro : la courte intro (data/story.json) avant la première vague ;
+     seulement depuis le menu, pas pour « Rejouer » / « Recommencer ». */
+  startGame(withIntro = false) {
     this.menuScreen.hide();
     this.pauseScreen.hide();
     this.endScreen.hide();
     this.reset();
-    this.hud.show(true);
+    const intro = withIntro && G.CONFIG.story && G.CONFIG.story.intro;
+    if (!intro || !intro.length) {
+      this.hud.show(true);
+      return;
+    }
+    this.state = 'story';
+    this.hud.show(false);
+    this.bannerEl.classList.remove('show'); // le titre « VAGUE 1 » attendra la fin de l'intro
+    this.cutscene = new G.Cutscene(this, intro, {
+      onEnd: () => {
+        this.cutscene = null;
+        this.state = 'playing';
+        this.hud.show(true);
+        this.waves.startWave(0); // relance la vague 1 (et son titre) maintenant
+      },
+    });
+  }
+
+  /* Boss final vaincu : cinématique de fin, puis l'écran de victoire. */
+  startEnding(boss) {
+    const lines = G.CONFIG.story && G.CONFIG.story.ending;
+    if (!lines || !lines.length) {
+      this.onVictory();
+      return;
+    }
+    this.state = 'story';
+    this.hud.show(false);
+    this.bannerEl.classList.remove('show');
+    this.cutscene = new G.Cutscene(this, lines, {
+      boss,
+      onEnd: () => {
+        this.cutscene = null;
+        this.onVictory(0.4);
+      },
+    });
   }
 
   pause() {
@@ -194,9 +232,9 @@ G.Game = class {
     });
   }
 
-  onVictory() {
+  onVictory(delay = G.CONFIG.ui.endScreenDelay) {
     this.state = 'victory';
-    this.endTimer = G.CONFIG.ui.endScreenDelay;
+    this.endTimer = delay;
   }
 
   onPlayerDeath() {
@@ -313,6 +351,16 @@ G.Game = class {
         else this.pauseScreen.update(dt, G.input);
         G.input.endUpdate();
         return;
+      case 'story': {
+        // Cinématique : le monde est figé (au ralenti pour les effets du coup final).
+        const cs = this.cutscene;
+        const speed = cs ? cs.worldSpeed : 1;
+        if (cs) cs.update(dt, G.input);
+        this.effects.update(dt * speed);
+        this.camera.update(dt);
+        G.input.endUpdate();
+        return;
+      }
       case 'dead':
       case 'victory':
         // Le monde continue un instant (effets, coup final), puis l'écran de fin.
@@ -365,6 +413,8 @@ G.Game = class {
   /* Morceau qui correspond à la situation (clés de data/audio.json). */
   musicKey() {
     if (this.state === 'menu') return 'menu';
+    // Intro : la musique du menu continue jusqu'au début de la vague 1.
+    if (this.state === 'story' && this.cutscene && !this.cutscene.boss) return 'menu';
     const w = this.waves;
     const lastWave = w.index + 1 >= w.count;
     // Victoire : dès que le dernier boss tombe, et jusqu'à l'écran de fin.
@@ -461,7 +511,9 @@ G.Game = class {
     cam.resize(this.canvas.width / k, this.canvas.height / k);
 
     const p = this.player.renderPos(alpha);
-    cam.follow(Math.round(p.x), Math.round(p.y), this.arena);
+    // Cinématique : la caméra peut regarder ailleurs (le roi vaincu).
+    const focus = (this.cutscene && this.cutscene.focus) || p;
+    cam.follow(Math.round(focus.x), Math.round(focus.y), this.arena);
     // Pas de tremblement quand le jeu est figé (menu, pause, level-up).
     const frozen = this.state === 'menu' || this.state === 'paused' || this.state === 'levelup';
     const shake = frozen ? { x: 0, y: 0 } : cam.shakeOffset();
@@ -478,6 +530,7 @@ G.Game = class {
     this.renderAlpha = alpha; // pour les armes qui suivent la position interpolée du joueur
     for (const w of this.player.weapons) if (w.drawBelow) w.drawBelow(ctx, this);
     this.drawEntities(ctx, alpha);
+    this.drawFallenBoss(ctx, alpha);
     this.projectiles.draw(ctx, alpha, this);
     // Deux passes : les armes « drawOnTop » (ex. lames orbitales) passent par-dessus les autres.
     for (const w of this.player.weapons) if (!w.drawOnTop) w.draw(ctx, this);
@@ -508,6 +561,15 @@ G.Game = class {
     // Tri sur la position des « pieds » : ce qui est plus bas passe devant.
     list.sort((a, b) => a.sortY - b.sortY);
     for (const o of list) o.draw(ctx, alpha);
+  }
+
+  /* Cinématique de fin : le roi vaincu reste visible, puis s'efface. */
+  drawFallenBoss(ctx, alpha) {
+    const cs = this.cutscene;
+    if (!cs || !cs.boss || cs.ghostAlpha <= 0) return;
+    ctx.globalAlpha = cs.ghostAlpha;
+    cs.boss.draw(ctx, alpha);
+    ctx.globalAlpha = 1;
   }
 
   drawHitboxes(alpha) {

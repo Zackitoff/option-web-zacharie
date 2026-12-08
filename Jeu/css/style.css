@@ -785,6 +785,184 @@ body.touch .card-key {
 }
 
 /* Bouton pause (tactile) : petit bouton de pierre avec deux barres. */
+/* ---------- Cinématiques (js/ui/cutscene.js) ---------- */
+#cine {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#cine[hidden] {
+  display: none;
+}
+
+/* Bandes noires « cinéma » : elles glissent depuis les bords. */
+.cine-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 11vh;
+  background: #07050b;
+  transition: transform 0.5s ease;
+}
+
+.cine-top {
+  top: 0;
+  transform: translateY(-100%);
+}
+
+.cine-bottom {
+  bottom: 0;
+  transform: translateY(100%);
+}
+
+#cine.in .cine-bar {
+  transform: none;
+}
+
+/* Flash blanc du coup final. */
+#cine-flash {
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  opacity: 0;
+  pointer-events: none;
+}
+
+#cine-flash.go {
+  animation: cine-flash 0.7s ease-out;
+}
+
+@keyframes cine-flash {
+  0% { opacity: 0.9; }
+  100% { opacity: 0; }
+}
+
+/* Lumière dorée quand le roi s'efface. */
+#cine-glow {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 50%, rgba(255, 226, 138, 0.4), rgba(255, 226, 138, 0) 65%);
+  opacity: 0;
+  transition: opacity 1.6s ease;
+  pointer-events: none;
+}
+
+#cine.glow #cine-glow {
+  opacity: 1;
+}
+
+#cine-skip {
+  position: absolute;
+  top: calc(10px + var(--sat));
+  right: calc(12px + var(--sar));
+  padding: 6px 12px;
+  font: italic bold 15px 'Chiffres', Georgia, serif;
+  color: #fff0d0;
+  text-shadow: 2px 2px 0 #120e1a;
+  background: rgba(18, 14, 26, 0.7);
+  border: 3px solid #5d4a8a;
+  box-shadow: 0 0 0 3px #120e1a;
+  cursor: pointer;
+}
+
+#cine-skip:active {
+  border-color: #ffcf3f;
+}
+
+/* Boîte de dialogue : cadre doré, portrait à gauche. */
+#dialog {
+  position: absolute;
+  left: 50%;
+  bottom: calc(3vh + var(--sab));
+  transform: translateX(-50%);
+  width: min(720px, 94vw);
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+#dialog[hidden] {
+  display: none;
+}
+
+#dialog-portrait {
+  flex: none;
+  width: 96px;
+  height: 96px;
+  background-color: #2b1e4b;
+  background-repeat: no-repeat;
+  background-position: center top;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  box-shadow: 0 0 0 3px #5d4a8a, 0 0 0 6px #120e1a;
+}
+
+#dialog-portrait[hidden] {
+  display: none;
+}
+
+.dialog-body {
+  flex: 1;
+  min-width: 0;
+  min-height: 80px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+#dialog-name {
+  margin-bottom: 4px;
+  font: italic bold 18px 'Chiffres', Georgia, serif;
+  color: #ffcf3f;
+  text-shadow: 2px 2px 0 #120e1a;
+}
+
+#dialog-name:empty {
+  display: none;
+}
+
+#dialog-text {
+  font: 17px/1.4 Georgia, 'Times New Roman', serif;
+  color: #f4ead6;
+  text-shadow: 1px 1px 0 #120e1a;
+}
+
+#dialog-text .rest {
+  visibility: hidden;
+}
+
+/* Narration : pas de portrait, texte centré en italique. */
+#dialog.narrator #dialog-text {
+  font-style: italic;
+  text-align: center;
+  color: #e3d8f6;
+}
+
+/* Petite flèche qui clignote quand la réplique est finie. */
+#dialog-next {
+  position: absolute;
+  right: -10px;
+  bottom: -12px;
+  width: 0;
+  height: 0;
+  border: 7px solid transparent;
+  border-top: 9px solid #ffcf3f;
+  opacity: 0;
+}
+
+#dialog.complete #dialog-next {
+  animation: dialog-next 0.8s steps(2) infinite;
+}
+
+@keyframes dialog-next {
+  0% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
 #pause-btn {
   position: absolute;
   top: calc(12px + var(--sat));
@@ -1049,6 +1227,64 @@ body.touch #hud-right {
   }
 
   .end-stats b {
+    font-size: 15px;
+  }
+}
+
+/* ---------- Cinématiques sur téléphone ---------- */
+@media (max-width: 600px) {
+  .cine-bar {
+    height: 9vh;
+  }
+
+  #dialog {
+    gap: 10px;
+  }
+
+  #dialog-portrait {
+    width: 64px;
+    height: 72px;
+  }
+
+  .dialog-body {
+    min-height: 72px;
+  }
+
+  #dialog-name {
+    font-size: 15px;
+  }
+
+  #dialog-text {
+    font-size: 14px;
+    line-height: 1.35;
+  }
+
+  #cine-skip {
+    font-size: 13px;
+    padding: 4px 10px;
+  }
+}
+
+@media (max-height: 500px) {
+  .cine-bar {
+    height: 8vh;
+  }
+
+  #dialog {
+    bottom: calc(2vh + var(--sab));
+    width: min(640px, 80vw);
+  }
+
+  #dialog-portrait {
+    width: 64px;
+    height: 64px;
+  }
+
+  .dialog-body {
+    min-height: 64px;
+  }
+
+  #dialog-text {
     font-size: 15px;
   }
 }

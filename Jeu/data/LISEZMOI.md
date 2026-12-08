@@ -161,3 +161,13 @@ Les sprites du dossier `assets/sprites/provisoires/` sont **provisoires**. Ils o
 - les 3 boss.
 
 Pour en remplacer un, mets ton PNG dans `assets/sprites/...` et change son chemin ici ; la clé reste la même. Si la taille change, ajuste aussi `anchorX`, `anchorY` et `feetY` dans `enemies.json` ou `bosses.json`.
+
+## `story.json` : l'intro et la cinématique de fin
+
+- `lettersPerSecond` : vitesse d'écriture du texte (lettres par seconde).
+- **`speakers`** : les personnages qui parlent. Chacun a un `name` (affiché en doré) et un `portrait` (clé d'une image de `assets.json`, agrandie sans être déformée). `narrator` n'a pas de nom : son texte s'affiche en italique, sans portrait.
+- **`intro`** : les répliques affichées quand on clique sur JOUER depuis le menu (pas pour « Rejouer » ni « Recommencer »). Chaque réplique : `{ "who": "princess", "text": "…" }`. Liste vide `[]` : pas d'intro.
+- **`ending`** : les répliques après la mort du boss final, avant l'écran de victoire. Liste vide : victoire directe, comme avant.
+- **`timing`** (fin) : `slowMotion` durée du ralenti après le coup final (s), `slowMotionSpeed` vitesse pendant ce ralenti (0.3 = 30 %), `cameraPan` durée du glissement de la caméra vers le roi (s), `fadeOut` durée de l'effacement du roi (s).
+
+En jeu : toucher l'écran, clic, Entrée, Espace ou bouton A pour avancer ; « PASSER » ou Échap pour tout sauter.

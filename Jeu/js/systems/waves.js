@@ -63,6 +63,11 @@ G.WaveManager = class {
       case 'boss':
         if (this.bossDefeated) {
           this.onBossDefeated();
+          if (this.index + 1 >= this.count) {
+            // Boss final : cinématique de fin (data/story.json), puis la victoire.
+            this.state = 'done';
+            this.game.startEnding(this.boss);
+          }
           break;
         }
         this.spawnTick(dt, this.cfg.bossPhaseSpawnMultiplier);
@@ -173,7 +178,7 @@ G.WaveManager = class {
     g.projectiles.clear();
     g.hazards.clear();
     g.orbs.attractAll(); // toute l'XP restante file vers le joueur
-    g.showBanner(`VAGUE ${this.number} TERMINÉE`, this.index + 1 < this.count ? 'Prépare-toi…' : '');
+    if (this.index + 1 < this.count) g.showBanner(`VAGUE ${this.number} TERMINÉE`, 'Prépare-toi…');
   }
 
   /* Debug : passe directement à la phase suivante. */

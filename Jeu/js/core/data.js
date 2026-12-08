@@ -17,6 +17,7 @@ G.data = {
     items: 'data/items.json',
     audio: 'data/audio.json',
     assets: 'data/assets.json',
+    story: 'data/story.json',
   },
 
   async load() {
@@ -50,6 +51,7 @@ G.data = {
     C.bossTransition = d.bosses.transition;
     C.items = d.items;
     C.audio = d.audio;
+    C.story = d.story;
     G.ASSETS = d.assets;
   },
 

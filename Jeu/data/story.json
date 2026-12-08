@@ -1,0 +1,26 @@
+{
+  "lettersPerSecond": 45,
+  "speakers": {
+    "princess": { "name": "Thorn Princess", "portrait": "player_1" },
+    "king": { "name": "Roi déchu", "portrait": "boss_roi" },
+    "narrator": { "name": "" }
+  },
+  "intro": [
+    { "who": "narrator", "text": "Jadis, un roi veillait sur la forêt enchantée. Puis il voulut la posséder tout entière." },
+    { "who": "narrator", "text": "Corrompu, il est devenu le Roi déchu. Ses gardiens ont envahi les sentiers." },
+    { "who": "princess", "text": "Les lanternes s'éteignent une à une… Plus pour longtemps." }
+  ],
+  "ending": [
+    { "who": "king", "text": "Ces épines… Alors c'est toi. L'héritière de la forêt." },
+    { "who": "king", "text": "J'ai voulu la posséder tout entière… et c'est elle qui m'a dévoré." },
+    { "who": "princess", "text": "La forêt ne se possède pas. Elle se protège." },
+    { "who": "narrator", "text": "Une à une, les lanternes se rallument. Les ronces se retirent du sentier." },
+    { "who": "princess", "text": "Dors, ancien roi. C'est moi qui veille, désormais." }
+  ],
+  "timing": {
+    "slowMotion": 1.2,
+    "slowMotionSpeed": 0.3,
+    "cameraPan": 1.0,
+    "fadeOut": 2.0
+  }
+}
