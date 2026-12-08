@@ -288,7 +288,7 @@ G.CONFIG = {
 
   /* Interface : titres, écrans et HUD. */
   ui: {
-    title: 'FORÊT ENCHANTÉE',
+    title: 'THORN PRINCESS',
     subtitle: 'Survis à 3 vagues et terrasse leurs gardiens.',
     heartIcon: 'icon_vitality',   // sprite devant la barre de PV
     inputDelay: 0.25,             // délai avant de pouvoir valider un menu (s)
