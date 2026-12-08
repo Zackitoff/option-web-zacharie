@@ -11,7 +11,16 @@
     "wave1": "assets/music/manche1.mp3",
     "wave2": "assets/music/manche2.mp3",
     "wave3": "assets/music/manche3.mp3",
-    "boss": "assets/music/boss.mp3"
+    "boss": "assets/music/boss.mp3",
+    "waveClear": {
+      "file": "assets/music/vague_reussie.mp3",
+      "loop": false
+    },
+    "victory": "assets/music/victoire.mp3",
+    "defeat": {
+      "file": "assets/music/defaite.mp3",
+      "loop": false
+    }
   },
   "sfxVolume": 0.7,
   "sfx": {

@@ -2,6 +2,9 @@
    MUSIQUE
    Réglages dans data/audio.json : un morceau par clé (menu, wave1…, boss),
    volume, durée des fondus, volume réduit en pause / level-up.
+   Un morceau s'écrit "chemin.mp3" (joué en boucle) ou
+   { "file": "chemin.mp3", "loop": false } (joué une seule fois, ex. défaite).
+   - G.audio.ended('defeat') : vrai quand un morceau joué une fois est fini.
    - G.audio.setMusic('boss') : fondu enchaîné vers ce morceau (null = silence).
      Un morceau relancé après avoir été coupé repart du début.
    - G.audio.setDuck(true) : baisse le volume (pause, choix de carte).
@@ -16,7 +19,7 @@
    Un fichier absent est simplement ignoré.
    ========================================================================== */
 G.audio = {
-  tracks: {},      // clé → { el: HTMLAudioElement, gain: GainNode ou null, vol: volume actuel (0 à 1) }
+  tracks: {},      // clé → { el: HTMLAudioElement, gain: GainNode ou null, vol: volume actuel (0 à 1), ended }
   current: null,   // clé du morceau voulu
   duck: false,
   unlocked: false,
@@ -27,23 +30,30 @@ G.audio = {
     try {
       this.muted = localStorage.getItem('musicMuted') === '1';
     } catch (e) { /* stockage indisponible : on garde la valeur par défaut */ }
-    for (const [key, url] of Object.entries(cfg.music)) {
+    for (const [key, def] of Object.entries(cfg.music)) {
+      const url = typeof def === 'string' ? def : def.file;
+      const loop = typeof def === 'string' || def.loop !== false;
       const el = new Audio();
       el.src = G.versioned(url);
-      el.loop = true;
-      el.preload = key === 'menu' ? 'auto' : 'metadata'; // les autres se chargent à la demande
+      el.loop = loop;
+      // Le menu et les courts morceaux joués une fois sont chargés d'avance (ils doivent
+      // partir tout de suite) ; les autres se chargent à la demande.
+      el.preload = key === 'menu' || !loop ? 'auto' : 'metadata';
       el.volume = 0;
       el.addEventListener('error', () => console.warn(`[audio] Musique introuvable : ${url}`));
-      this.tracks[key] = { el, gain: this.route(el), vol: 0 };
+      const t = { el, gain: this.route(el), vol: 0, ended: false };
+      el.addEventListener('ended', () => { t.ended = true; });
+      this.tracks[key] = t;
     }
     // Première action du joueur : le navigateur autorise enfin le son.
+    // À chaque action, on (re)lance ce qui n'a pas encore pu l'être : un geste
+    // refusé par le navigateur (fréquent sur iPhone) est rattrapé au suivant.
     const unlock = () => {
-      if (this.unlocked) return;
       this.unlocked = true;
       this.prime();
       this.refresh();
     };
-    for (const ev of ['keydown', 'pointerdown', 'touchstart', 'touchend', 'click']) {
+    for (const ev of ['keydown', 'pointerdown', 'pointerup', 'mousedown', 'touchstart', 'touchend', 'click']) {
       window.addEventListener(ev, unlock, { capture: true });
     }
     this.unlockFromPad = unlock;
@@ -68,17 +78,36 @@ G.audio = {
      pour qu'iOS accepte de les jouer plus tard sans nouveau toucher. */
   prime() {
     for (const [key, t] of Object.entries(this.tracks)) {
+      if (t.primed || !t.el.paused) continue;
       if (key === this.current && !this.muted) continue; // celui-là, refresh() le lance
+      t.priming = true; // update() ne doit pas l'arrêter avant la réponse du navigateur
       const p = t.el.play();
-      if (p && p.then) p.then(() => { if (key !== this.current && t.vol <= 0.001) t.el.pause(); }).catch(() => {});
-      else t.el.pause();
+      const done = (ok) => {
+        t.priming = false;
+        t.primed = t.primed || ok;
+        if (key !== this.current && t.vol <= 0.001) t.el.pause();
+      };
+      if (p && p.then) p.then(() => done(true), () => done(false));
+      else done(true);
     }
   },
 
   setMusic(key) {
     if (key === this.current) return;
     this.current = key && this.tracks[key] ? key : null;
+    const t = this.tracks[this.current];
+    if (t && !t.el.loop) { // morceau joué une fois : on le reprend du début
+      t.ended = false;
+      if (t.el.paused) t.el.currentTime = 0;
+      if (!this.muted) t.vol = G.CONFIG.audio.musicVolume; // pas de fondu d'entrée : il part fort
+    }
     this.refresh();
+  },
+
+  /* Vrai si ce morceau (joué une fois) est terminé, ou s'il n'existe pas. */
+  ended(key) {
+    const t = this.tracks[key];
+    return !t || t.ended;
   },
 
   setDuck(on) {
@@ -97,27 +126,38 @@ G.audio = {
   /* Lance le morceau voulu s'il est arrêté (après le déblocage du son). */
   refresh() {
     if (!this.unlocked || this.muted || !this.current) return;
+    if (G.sfx && G.sfx.unlock) G.sfx.unlock(); // la musique passe par le contexte audio
     const t = this.tracks[this.current];
-    if (t.el.paused) {
+    if (t.el.paused && !t.ended) {
       if (t.vol <= 0.001) t.el.currentTime = 0; // il avait été coupé : on repart du début
-      t.el.play().catch(() => { this.unlocked = false; }); // refusé : on réessaiera à la prochaine action
+      t.retry = 1; // refusé ? update() réessaie chaque seconde, et chaque action aussi
+      const p = t.el.play();
+      if (p && p.then) p.then(() => { t.primed = true; }).catch(() => {});
     }
   },
 
   /* À appeler à chaque mise à jour : fondus et arrêt des morceaux devenus muets. */
   update(dt) {
     const cfg = G.CONFIG.audio;
-    if (!this.unlocked && G.input.anyPadButton && G.input.anyPadButton()) this.unlockFromPad();
+    if (G.input.anyPadButton && G.input.anyPadButton()) this.unlockFromPad();
+    // Le morceau voulu est arrêté alors qu'il devrait jouer (lecture refusée) : on relance.
+    const cur = this.tracks[this.current];
+    if (cur && this.unlocked && !this.muted && cur.el.paused && !cur.ended) {
+      cur.retry = (cur.retry || 0) - dt;
+      if (cur.retry <= 0) this.refresh();
+    }
     const step = dt / cfg.fadeTime;
-    const target = this.muted ? 0 : cfg.musicVolume * (this.duck ? cfg.duckVolume : 1);
+    const full = this.muted ? 0 : cfg.musicVolume;
+    const target = full * (this.duck ? cfg.duckVolume : 1);
     for (const [key, t] of Object.entries(this.tracks)) {
-      const goal = key === this.current ? target : 0;
+      // Les morceaux joués une fois (jingles) ne sont pas baissés pendant le choix de carte.
+      const goal = key !== this.current ? 0 : t.el.loop ? target : full;
       if (t.vol < goal) t.vol = Math.min(goal, t.vol + step * cfg.musicVolume);
       else if (t.vol > goal) t.vol = Math.max(goal, t.vol - step * cfg.musicVolume);
       const v = Math.min(1, Math.max(0, t.vol));
       if (t.gain) t.gain.gain.value = v;
       else t.el.volume = v;
-      if (t.vol <= 0.001 && !t.el.paused) t.el.pause();
+      if (t.vol <= 0.001 && !t.el.paused && !t.priming) t.el.pause();
     }
   },
 };

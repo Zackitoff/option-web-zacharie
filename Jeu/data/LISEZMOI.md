@@ -122,10 +122,14 @@ Les autres champs sont des réglages généraux : `maxAlive`, `spawnMargin`, `fr
 - `fadeTime` : durée du fondu entre deux morceaux (secondes).
 - `duckVolume` : volume gardé en pause et pendant le choix de carte (0.35 = 35 %).
 - `muteKeys` : touches pour couper / remettre la musique (`KeyM` = M en QWERTY, `Semicolon` = M en AZERTY).
-- **`music`** : un fichier par moment du jeu.
-  - `menu` : menu principal et écran de fin.
+- **`music`** : un fichier par moment du jeu. `"chemin.mp3"` est joué en boucle ;
+  `{ "file": "chemin.mp3", "loop": false }` est joué une seule fois.
+  - `menu` : menu principal (et écran de fin après une défaite).
   - `wave1`, `wave2`, `wave3` : pendant chaque vague. S'il y a plus de vagues que de morceaux, le dernier est réutilisé.
   - `boss` : pendant les combats de boss.
+  - `waveClear` (une fois) : boss vaincu, pendant la pause et le titre de la vague suivante.
+  - `victory` : dès que le dernier boss tombe, et sur l'écran de victoire.
+  - `defeat` (une fois) : quand le joueur meurt ; ensuite la musique du menu revient.
 
 - `sfxVolume` : volume général des bruitages (0 à 1).
 - **`sfx`** : les bruitages. Chacun a :

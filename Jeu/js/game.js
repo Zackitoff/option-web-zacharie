@@ -362,12 +362,19 @@ G.Game = class {
   /* Morceau qui correspond à la situation (clés de data/audio.json). */
   musicKey() {
     if (this.state === 'menu') return 'menu';
-    if (this.state === 'dead' || this.state === 'victory') {
-      return this.endScreen.isOpen ? 'menu' : null; // silence, puis musique du menu sur l'écran de fin
-    }
     const w = this.waves;
+    const lastWave = w.index + 1 >= w.count;
+    // Victoire : dès que le dernier boss tombe, et jusqu'à l'écran de fin.
+    if (this.state === 'victory' || w.state === 'done' || (w.state === 'cleared' && lastWave)) return 'victory';
+    // Défaite : le jingle, puis la musique du menu sur l'écran de fin.
+    if (this.state === 'dead') {
+      if (!G.audio.ended('defeat')) return 'defeat';
+      return this.endScreen.isOpen ? 'menu' : null;
+    }
     if (w.state === 'boss') return 'boss';
-    if (w.state === 'cleared' || w.state === 'done') return null; // petite respiration entre deux vagues
+    // Vague réussie : le jingle pendant la pause et le titre de la vague suivante.
+    if (w.state === 'cleared') return 'waveClear';
+    if (w.state === 'intro' && w.index > 0 && !G.audio.ended('waveClear')) return 'waveClear';
     // Musique de la vague (s'il y a plus de vagues que de morceaux, on reprend le dernier).
     for (let n = w.number; n >= 1; n--) if (G.audio.tracks[`wave${n}`]) return `wave${n}`;
     return null;

@@ -42,17 +42,29 @@ G.sfx = {
         .then((buf) => { this.buffers[key] = buf; })
         .catch(() => console.warn(`[sfx] Son introuvable ou illisible : ${def.file}`));
     }
-    // Le contexte audio démarre « suspendu » : on le réveille à la première action.
+    // Le contexte audio démarre « suspendu » (ou « interrompu » sur iPhone, après
+    // un appel, une notification…) : on le réveille à CHAQUE action du joueur tant
+    // qu'il ne tourne pas. Certains gestes ne suffisent pas sur iPhone (début du
+    // toucher) : on réessaie donc au suivant (fin du toucher, clic).
     const unlock = () => {
-      if (this.ctx.state === 'suspended') this.ctx.resume();
+      if (this.ctx.state === 'running') return;
+      this.ctx.resume().catch(() => {});
+      // iPhone : jouer un son vide pendant le geste réveille vraiment le contexte.
+      try {
+        const s = this.ctx.createBufferSource();
+        s.buffer = this.ctx.createBuffer(1, 1, 22050);
+        s.connect(this.ctx.destination);
+        s.start(0);
+      } catch (e) { /* rien */ }
     };
-    for (const ev of ['keydown', 'pointerdown', 'touchstart', 'touchend', 'click']) {
+    for (const ev of ['keydown', 'pointerdown', 'pointerup', 'mousedown', 'touchstart', 'touchend', 'click']) {
       window.addEventListener(ev, unlock, { capture: true });
     }
+    this.unlock = unlock;
     // Appli en arrière-plan (téléphone) : on coupe tout le son, on le rend au retour.
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) this.ctx.suspend();
-      else this.ctx.resume();
+      else this.ctx.resume().catch(() => {}); // refusé : le prochain toucher s'en charge
     });
   },
 
