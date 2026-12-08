@@ -159,7 +159,7 @@ Les sprites du dossier `assets/sprites/provisoires/` sont **provisoires**. Ils o
 - icônes Épée, Champ de force, Hâte, Envergure, Lames orbitales, Éclair en chaîne ;
 - ennemis Résistant (golem) et Tireur (mage) ;
 - les 3 boss ;
-- tout le niveau 2 (`n2_…` : bûcheron, scie volante, automate, lanceur, Contremaître, Abatteuse, Baron de Fer), générés par `tools/gen_niveau2.py`.
+- tout le niveau 2 (`n2_…` : Champignon, Spore, Souche moisie, Vesse cracheuse, Amanite, Vesse géante, Reine Mycélium), dessinés pixel par pixel dans `tools/gen_niveau2.py` (une lettre = une couleur).
 
 La forêt verte du niveau 2 (`assets/sprites/decor/vert/`) n'est pas redessinée : ce sont les sprites de décor du niveau 1, recolorés par `tools/gen_niveau2.py` (mêmes dessins, autre palette).
 
@@ -175,7 +175,7 @@ Pour en remplacer un, mets ton PNG dans `assets/sprites/...` et change son chemi
 
 En jeu : toucher l'écran, clic, Entrée, Espace ou bouton A pour avancer ; « PASSER » ou Échap pour tout sauter.
 
-## `niveau2.json` : le niveau 2, « Les Bûcherons de fer »
+## `niveau2.json` : le niveau 2, « La Moisissure »
 
 Il se débloque en battant le Roi déchu (mémorisé dans le navigateur). Le menu affiche alors un bouton **NIVEAU 1 / 2** pour changer de niveau.
 

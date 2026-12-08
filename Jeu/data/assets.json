@@ -58,11 +58,11 @@
   "flowers_cyan_vert": "assets/sprites/decor/vert/flowers_cyan.png",
   "lamp_vert": "assets/sprites/decor/vert/lamp.png",
   "lamp_cyan_vert": "assets/sprites/decor/vert/lamp_cyan.png",
-  "n2_bucheron": "assets/sprites/provisoires/n2_bucheron.png",
-  "n2_scie": "assets/sprites/provisoires/n2_scie.png",
-  "n2_automate": "assets/sprites/provisoires/n2_automate.png",
-  "n2_lanceur": "assets/sprites/provisoires/n2_lanceur.png",
-  "n2_contremaitre": "assets/sprites/provisoires/n2_contremaitre.png",
-  "n2_abatteuse": "assets/sprites/provisoires/n2_abatteuse.png",
-  "n2_baron": "assets/sprites/provisoires/n2_baron.png"
+  "n2_champignon": "assets/sprites/provisoires/n2_champignon.png",
+  "n2_spore": "assets/sprites/provisoires/n2_spore.png",
+  "n2_souche": "assets/sprites/provisoires/n2_souche.png",
+  "n2_vesse": "assets/sprites/provisoires/n2_vesse.png",
+  "n2_amanite": "assets/sprites/provisoires/n2_amanite.png",
+  "n2_vesse_geante": "assets/sprites/provisoires/n2_vesse_geante.png",
+  "n2_reine": "assets/sprites/provisoires/n2_reine.png"
 }
