@@ -136,6 +136,7 @@ G.Bomb = class extends G.Weapon {
   }
 
   explode(x, y, game) {
+    G.sfx.play('bombExplode');
     const r = this.range;
     const damage = this.damage;
     const kb = this.stats.knockback;

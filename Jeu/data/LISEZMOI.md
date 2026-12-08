@@ -138,7 +138,7 @@ Les autres champs sont des réglages généraux : `maxAlive`, `spawnMargin`, `fr
   - `pitch` : variation de hauteur au hasard (0.1 = ±10 %), pour que les sons répétés ne soient pas tous identiques ;
   - `minInterval` : délai minimum entre deux lectures (secondes) ;
   - `maxVoices` : nombre maximum de lectures en même temps.
-  - Clés utilisées par le jeu : `enemyDeath` (ennemi tué), `lightShot` (tir d'orbe), `forceFieldOn` (le champ de force apparaît), `orbitBladesAppear` (lames orbitales obtenues ou lame en plus).
+  - Clés utilisées par le jeu : `enemyDeath` (ennemi tué), `lightShot` (tir d'orbe), `forceFieldOn` (le champ de force apparaît), `orbitBladesAppear` (lames orbitales obtenues ou lame en plus), `bombExplode` (une bombe explose), `chainLightning` (salve d'éclairs).
 
 Un morceau ou un bruitage absent est ignoré. Les navigateurs bloquent le son jusqu'à la première touche ou au premier clic : c'est normal que le menu soit muet tant qu'on n'a rien appuyé.
 

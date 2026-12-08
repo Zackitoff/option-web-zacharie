@@ -45,6 +45,7 @@ G.ChainLightning = class extends G.Weapon {
       this.strike(start, game);
     }
     this.timer = this.cooldown;
+    G.sfx.play('chainLightning'); // un seul son par salve
     game.effects.burst(o.x, o.y - 6, this.cfg.fx.colors.light, 3);
   }
 
