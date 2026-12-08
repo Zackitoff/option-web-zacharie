@@ -158,7 +158,10 @@ Si une image est absente, le jeu affiche une forme de couleur à la place et con
 Les sprites du dossier `assets/sprites/provisoires/` sont **provisoires**. Ils ont été générés par `tools/gen_provisoires.py` en attendant les vrais :
 - icônes Épée, Champ de force, Hâte, Envergure, Lames orbitales, Éclair en chaîne ;
 - ennemis Résistant (golem) et Tireur (mage) ;
-- les 3 boss.
+- les 3 boss ;
+- tout le niveau 2 (`n2_…` : bûcheron, scie volante, automate, lanceur, Contremaître, Abatteuse, Baron de Fer), générés par `tools/gen_niveau2.py`.
+
+La forêt verte du niveau 2 (`assets/sprites/decor/vert/`) n'est pas redessinée : ce sont les sprites de décor du niveau 1, recolorés par `tools/gen_niveau2.py` (mêmes dessins, autre palette).
 
 Pour en remplacer un, mets ton PNG dans `assets/sprites/...` et change son chemin ici ; la clé reste la même. Si la taille change, ajuste aussi `anchorX`, `anchorY` et `feetY` dans `enemies.json` ou `bosses.json`.
 
@@ -171,3 +174,26 @@ Pour en remplacer un, mets ton PNG dans `assets/sprites/...` et change son chemi
 - **`timing`** (fin) : `slowMotion` durée du ralenti après le coup final (s), `slowMotionSpeed` vitesse pendant ce ralenti (0.3 = 30 %), `cameraPan` durée du glissement de la caméra vers le roi (s), `fadeOut` durée de l'effacement du roi (s).
 
 En jeu : toucher l'écran, clic, Entrée, Espace ou bouton A pour avancer ; « PASSER » ou Échap pour tout sauter.
+
+## `niveau2.json` : le niveau 2, « Les Bûcherons de fer »
+
+Il se débloque en battant le Roi déchu (mémorisé dans le navigateur). Le menu affiche alors un bouton **NIVEAU 1 / 2** pour changer de niveau.
+
+Le fichier ne contient **que ce qui change** par rapport au niveau 1 ; tout le reste (armes, cartes, joueur, musique…) est repris tel quel :
+- un **objet** est fusionné clé par clé : `"arena": { "paths": { "colors": { "base": "#b08d57" } } }` ne change que cette couleur ;
+- une **liste** remplace entièrement celle du niveau 1 (vagues, boss, répliques…).
+
+Sections possibles :
+- `name` : nom du niveau (affiché quand il se débloque) ;
+- **`skins`** : remplace une image par une autre, partout où elle est dessinée (ex. `"floor_0": "floor_0_vert"`). Les deux clés doivent exister dans `assets.json` ;
+- `display`, `arena` : couleurs, décor, lucioles (mêmes noms que dans `js/config.js`) ;
+- dans `arena`, trois effets de lumière que seul le niveau 2 utilise (absents = rien) :
+  - `sunRays` : rayons de soleil obliques. `count` nombre, `spacing` écart (px), `width` largeur, `angle` inclinaison (degrés), `color`, `alpha` intensité, `parallax` (0 = fixes à l'écran, 1 = collés au sol), `sway` balancement (px), `pulse` vitesse de « respiration » ;
+  - `haze` : voile lumineux qui tombe du haut de l'écran (`color`, `alpha`, `reach` = jusqu'où il descend, de 0 à 1) ;
+  - `vignette` : bords de l'écran assombris (`color`, `alpha`, `inner` = taille de la zone claire au centre, de 0 à 1) ;
+- `ui` : `subtitle` (ruban du menu), `victorySub`… ;
+- `enemies` : les nouveaux types d'ennemis (même format que `enemies.json`) ;
+- `waves`, `bosses` : même format que `waves.json` et `bosses.json` (un boss par vague, dans l'ordre) ;
+- `story` : `intro`, `ending` et les nouveaux `speakers` (même format que `story.json`).
+
+Pour revenir au niveau 1 seul pendant les tests : dans la console du navigateur, `localStorage.removeItem('levelUnlocked')` puis recharge la page.

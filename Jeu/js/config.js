@@ -305,6 +305,7 @@ G.CONFIG = {
     hpWarnRatio: 0.5,             // barre de PV orange sous 50 %
     hpDangerRatio: 0.25,          // rouge et clignotante sous 25 %
     hpColors: { ok: '#5dd85d', warn: '#ffb347', danger: '#e04848' },
+    levelName: 'La forêt enchantée', // nom du niveau 1 (les suivants : data/niveau2.json…)
     victoryTitle: 'VICTOIRE !',
     victorySub: 'Les trois gardiens sont tombés. La forêt est sauvée.',
     defeatTitle: 'DÉFAITE',

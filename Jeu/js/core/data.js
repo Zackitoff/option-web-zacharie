@@ -18,6 +18,7 @@ G.data = {
     audio: 'data/audio.json',
     assets: 'data/assets.json',
     story: 'data/story.json',
+    level2: 'data/niveau2.json', // niveau 2 : seulement ce qui change (voir js/core/levels.js)
   },
 
   async load() {
@@ -53,6 +54,7 @@ G.data = {
     C.audio = d.audio;
     C.story = d.story;
     G.ASSETS = d.assets;
+    G.levels.init([d.level2]);
   },
 
   /* Message affiché à la place du jeu si les données ne se chargent pas. */

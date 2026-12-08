@@ -554,6 +554,10 @@ html, body {
   animation: screen-in 0.3s steps(4);
 }
 
+.menu-buttons button[hidden] {
+  display: none; /* ex. « NIVEAU » tant que le niveau 2 est verrouillé */
+}
+
 .screen[hidden] {
   display: none;
 }

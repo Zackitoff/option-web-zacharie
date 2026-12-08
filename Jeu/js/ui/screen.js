@@ -45,9 +45,14 @@ G.Screen = class {
     this.el.hidden = true;
   }
 
+  /* Un bouton caché (hidden) est sauté. */
   select(i) {
-    if (!this.buttons.length) return;
-    this.selected = (i + this.buttons.length) % this.buttons.length;
+    const n = this.buttons.length;
+    if (!n) return;
+    const dir = i < this.selected ? -1 : 1;
+    let k = ((i % n) + n) % n;
+    for (let t = 0; t < n && this.buttons[k].hidden; t++) k = (((k + dir) % n) + n) % n;
+    this.selected = k;
     this.buttons.forEach((b, k) => b.classList.toggle('selected', k === this.selected));
   }
 

@@ -87,6 +87,74 @@ G.Ambience = class {
     ctx.globalCompositeOperation = 'source-over';
   }
 
+  /* Rayons de soleil et voile lumineux (niveau 2), par-dessus la scène, en
+     coordonnées d'écran. Réglages : cfg.sunRays et cfg.haze (absents = rien).
+     Les rayons glissent un peu moins vite que le décor (effet de profondeur)
+     et respirent lentement. Deux paliers d'opacité : bords nets, style pixel. */
+  drawOverlay(ctx, cam) {
+    const rays = this.cfg.sunRays;
+    const haze = this.cfg.haze;
+    const vig = this.cfg.vignette;
+    if (!rays && !haze && !vig) return;
+    const W = ctx.canvas.width;
+    const H = ctx.canvas.height;
+    if (vig) {
+      // Bords assombris (ombre des feuillages) : le centre paraît plus lumineux.
+      if (!this.vigGrad || this.vigW !== W || this.vigH !== H) {
+        this.vigW = W;
+        this.vigH = H;
+        const r = Math.hypot(W, H) / 2;
+        this.vigGrad = ctx.createRadialGradient(W / 2, H / 2, r * (vig.inner ?? 0.45), W / 2, H / 2, r);
+        this.vigGrad.addColorStop(0, 'rgba(0,0,0,0)');
+        this.vigGrad.addColorStop(1, vig.color);
+      }
+      ctx.globalAlpha = vig.alpha;
+      ctx.fillStyle = this.vigGrad;
+      ctx.fillRect(0, 0, W, H);
+    }
+    ctx.globalCompositeOperation = 'lighter';
+    if (haze) {
+      // Voile chaud qui tombe du haut de l'écran.
+      if (!this.hazeGrad || this.hazeH !== H) {
+        this.hazeH = H;
+        this.hazeGrad = ctx.createLinearGradient(0, 0, 0, H);
+        this.hazeGrad.addColorStop(0, haze.color);
+        this.hazeGrad.addColorStop(haze.reach ?? 0.7, 'rgba(0,0,0,0)');
+      }
+      ctx.globalAlpha = haze.alpha;
+      ctx.fillStyle = this.hazeGrad;
+      ctx.fillRect(0, 0, W, H);
+    }
+    if (rays) {
+      const t = this.time;
+      const slope = Math.tan((rays.angle * Math.PI) / 180); // décalage horizontal par pixel de hauteur
+      const span = rays.spacing * rays.count;
+      ctx.fillStyle = rays.color;
+      for (let i = 0; i < rays.count; i++) {
+        // Position du rayon en haut de l'écran, qui reboucle quand la caméra avance.
+        let x = (i * rays.spacing - cam.x * rays.parallax) % span;
+        if (x < -rays.spacing) x += span;
+        x += Math.sin(t * 0.13 + i * 1.7) * rays.sway;
+        const w = rays.width * (0.6 + 0.4 * ((i * 7) % 5) / 4);
+        const breathe = 0.55 + 0.45 * Math.sin(t * rays.pulse + i * 2.3);
+        const len = H + 2; // jusqu'en bas : pas de coupure visible
+        for (const [k, a] of [[1, 0.5], [0.5, 1]]) {
+          const hw = (w * k) / 2;
+          const top = Math.round(x);
+          ctx.globalAlpha = rays.alpha * a * breathe;
+          ctx.beginPath();
+          ctx.moveTo(top - hw, -2);
+          ctx.lineTo(top + hw, -2);
+          ctx.lineTo(Math.round(top + hw * 1.6 - len * slope), len);
+          ctx.lineTo(Math.round(top - hw * 1.6 - len * slope), len);
+          ctx.fill();
+        }
+      }
+    }
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = 'source-over';
+  }
+
   /* Lucioles, au-dessus de tout le reste. */
   drawFireflies(ctx, cam) {
     const t = this.time;

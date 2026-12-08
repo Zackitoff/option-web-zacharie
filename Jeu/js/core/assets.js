@@ -18,7 +18,10 @@ G.assets = {
     return Promise.all(jobs);
   },
 
+  skin: {}, // image de remplacement selon le niveau (voir js/core/levels.js)
+
   get(key) {
-    return this.images[key] || null;
+    const alt = this.skin[key];
+    return (alt && this.images[alt]) || this.images[key] || null;
   },
 };

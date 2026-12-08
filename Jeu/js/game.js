@@ -4,6 +4,7 @@ G.Game = class {
     this.canvas = canvas;
     this.ctx = canvas.getContext('2d');
     this.camera = new G.Camera();
+    G.levels.apply(G.levels.lastChosen); // niveau proposé au lancement (voir js/core/levels.js)
     this.arena = new G.Arena(G.CONFIG.arena);
     this.ambience = new G.Ambience(this.arena);
     this.grid = new G.SpatialGrid(this.arena.width, this.arena.height, 32);
@@ -19,12 +20,7 @@ G.Game = class {
     this.queryBuffer = [];
     this.drawList = []; // réutilisée à chaque image pour le tri en profondeur
 
-    // Rayon du plus gros ennemi possible (élite compris) : sert aux recherches dans la grille.
-    const ecfg = G.CONFIG.enemies;
-    this.maxEnemyRadius = Math.max(
-      Math.max(...Object.values(ecfg.types).map((t) => t.radius)) * ecfg.elite.sizeMultiplier,
-      ...G.CONFIG.bosses.map((b) => b.radius),
-    );
+    this.updateMaxEnemyRadius();
 
     this.debug = G.CONFIG.debug.enabledAtStart;
     this.debugEl = document.getElementById('debug');
@@ -42,7 +38,12 @@ G.Game = class {
     document.querySelectorAll('.menu-buttons button').forEach((b) => {
       pt.applyButton(b, b.textContent.trim(), { size: 13, scale: 2, spacing: 1 });
     });
-    this.menuScreen = new G.Screen('screen-menu', { play: () => this.startGame(true), music: () => this.toggleMusic(), sfx: () => this.toggleSfx() });
+    this.menuScreen = new G.Screen('screen-menu', {
+      play: () => this.startGame(true),
+      level: () => this.nextLevel(),
+      music: () => this.toggleMusic(),
+      sfx: () => this.toggleSfx(),
+    });
     this.pauseScreen = new G.Screen('screen-pause', {
       resume: () => this.resume(),
       restart: () => this.startGame(),
@@ -52,13 +53,15 @@ G.Game = class {
     }, () => this.resume());
     this.endScreen = new G.Screen('screen-end', {
       replay: () => this.startGame(),
-      menu: () => this.goToMenu(),
+      // Niveau suivant tout juste débloqué : le menu le propose directement.
+      menu: () => (this.justUnlocked ? this.setLevel(this.justUnlocked) : this.goToMenu()),
     });
     // Fenêtre cachée (autre onglet, autre appli) : pause automatique.
     document.addEventListener('visibilitychange', () => {
       if (document.hidden && ui.pauseOnBlur && this.state === 'playing') this.pause();
     });
     this.updateMusicButtons();
+    this.updateLevelButton();
     // Bouton pause pour le tactile (pas de touche Échap sur un téléphone).
     document.getElementById('pause-btn').addEventListener('click', () => this.pause());
     this.debugTimer = 0;
@@ -72,6 +75,45 @@ G.Game = class {
 
     this.goToMenu();
     this.loop = new G.Loop((dt) => this.update(dt), (alpha) => this.render(alpha));
+  }
+
+  /* Rayon du plus gros ennemi possible (élite compris) : sert aux recherches dans la grille. */
+  updateMaxEnemyRadius() {
+    const ecfg = G.CONFIG.enemies;
+    this.maxEnemyRadius = Math.max(
+      Math.max(...Object.values(ecfg.types).map((t) => t.radius)) * ecfg.elite.sizeMultiplier,
+      ...G.CONFIG.bosses.map((b) => b.radius),
+    );
+  }
+
+  /* ---------- Niveaux ---------- */
+
+  /* Change de niveau (depuis le menu) : données, décor, puis retour au menu. */
+  setLevel(n) {
+    this.justUnlocked = 0;
+    G.levels.apply(n);
+    this.arena = new G.Arena(G.CONFIG.arena);
+    this.ambience = new G.Ambience(this.arena);
+    this.updateMaxEnemyRadius();
+    document.getElementById('menu-sub').textContent = G.CONFIG.ui.subtitle;
+    this.updateLevelButton();
+    this.goToMenu();
+    const i = this.menuScreen.buttons.findIndex((b) => b.dataset.action === 'level');
+    if (i >= 0) this.menuScreen.select(i);
+  }
+
+  /* Bouton « NIVEAU N » : passe au niveau débloqué suivant (puis revient au 1). */
+  nextLevel() {
+    const max = G.levels.unlocked;
+    this.setLevel(G.levels.current >= max ? 1 : G.levels.current + 1);
+  }
+
+  /* Le bouton n'apparaît qu'une fois le niveau 2 débloqué. */
+  updateLevelButton() {
+    const btn = document.querySelector('#screen-menu button[data-action="level"]');
+    if (!btn) return;
+    btn.hidden = G.levels.unlocked < 2;
+    G.pixelText.applyButton(btn, `NIVEAU ${G.levels.current} / ${G.levels.unlocked}`, { size: 13, scale: 2, spacing: 1 });
   }
 
   /* Remet tout à zéro pour une nouvelle partie. */
@@ -115,6 +157,7 @@ G.Game = class {
      withIntro : la courte intro (data/story.json) avant la première vague ;
      seulement depuis le menu, pas pour « Rejouer » / « Recommencer ». */
   startGame(withIntro = false) {
+    this.justUnlocked = 0;
     this.menuScreen.hide();
     this.pauseScreen.hide();
     this.endScreen.hide();
@@ -178,7 +221,9 @@ G.Game = class {
     const $ = (id) => document.getElementById(id);
     G.pixelText.apply($('end-title'), won ? ui.victoryTitle : ui.defeatTitle,
       { size: 20, scale: 3, spacing: 1, palette: won ? 'gold' : 'red' });
-    $('end-sub').textContent = won ? ui.victorySub : ui.defeatSub;
+    const unlocked = won && this.justUnlocked && G.levels.list[this.justUnlocked - 1];
+    $('end-sub').textContent = unlocked ? `Niveau ${this.justUnlocked} débloqué : ${unlocked.name} !`
+      : (won ? ui.victorySub : ui.defeatSub);
     $('end-time').textContent = G.Hud.formatTime(this.time);
     $('end-wave').textContent = `${this.waves.number} / ${this.waves.count}`;
     $('end-level').textContent = `${this.player.level}`;
@@ -235,6 +280,12 @@ G.Game = class {
   onVictory(delay = G.CONFIG.ui.endScreenDelay) {
     this.state = 'victory';
     this.endTimer = delay;
+    // Victoire : le niveau suivant se débloque.
+    const next = G.levels.current + 1;
+    if (G.levels.unlock(next)) {
+      this.justUnlocked = next;
+      this.updateLevelButton();
+    }
   }
 
   onPlayerDeath() {
@@ -539,6 +590,7 @@ G.Game = class {
     this.ambience.drawFireflies(ctx, cam);
     if (this.debug && G.CONFIG.debug.showHitboxes) this.drawHitboxes(alpha);
     ctx.restore();
+    this.ambience.drawOverlay(ctx, cam); // rayons de soleil, voile (si le niveau en a)
 
     // --- Écran (interface) ---
     this.drawTouchJoystick();
