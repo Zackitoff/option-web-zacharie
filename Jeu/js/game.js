@@ -528,7 +528,7 @@ G.Game = class {
 
   drawTouchJoystick() {
     const t = G.input.touch;
-    if (!t.active) return;
+    if (!t.active || !G.CONFIG.input.showTouchJoystick) return;
     const ctx = this.ctx;
     const r = G.CONFIG.input.touchJoystickRadius;
     ctx.globalAlpha = 0.35;

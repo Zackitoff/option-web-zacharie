@@ -258,6 +258,7 @@ G.CONFIG = {
     gamepadDeadzone: 0.2,
     touchJoystickRadius: 28,   // en pixels logiques
     touchDeadzone: 0.15,       // fraction du rayon
+    showTouchJoystick: false,  // true : dessine le joystick sous le doigt
   },
 
   projectiles: {
