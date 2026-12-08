@@ -12,6 +12,7 @@ window.addEventListener('load', async () => {
   await G.pixelText.ready();
   G.game = new G.Game(document.getElementById('game'));
   G.game.start();
+  G.ribbons.init(); // rubans rouges : texte sur une seule ligne
 });
 
 /* Appli (PWA) : mode hors-ligne, voir sw.js. Pas en ouvrant le fichier directement. */

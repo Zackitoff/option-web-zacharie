@@ -854,6 +854,14 @@ body.touch #hud-right {
     font-size: 12px;
   }
 
+  /* Armes : 2 rangées de 3, pour ne pas passer sous « VAINCUS / TEMPS ». */
+  #weapon-slots {
+    display: grid;
+    grid-template-columns: repeat(3, auto);
+    justify-content: start;
+    gap: 12px 8px;
+  }
+
   .weapon-slot {
     width: 36px;
     height: 36px;
@@ -865,7 +873,7 @@ body.touch #hud-right {
     height: 28px;
   }
 
-  /* Écrans : boutons à la largeur de l'écran, ruban qui peut passer à la ligne. */
+  /* Écrans : boutons à la largeur de l'écran. */
   .screen {
     gap: 8px;
     padding: 0 3vw;
@@ -888,13 +896,11 @@ body.touch #hud-right {
     --maxw: 100%;
   }
 
+  /* Ruban : toujours sur une ligne (sa hauteur est fixe) ; un texte trop long
+     est rétréci par js/ui/ribbon.js. */
   .ribbon {
     max-width: 94vw;
-    box-sizing: border-box;
-    white-space: normal;
-    text-align: center;
     font-size: 14px;
-    line-height: 1.15;
   }
 
   .ui-crest {
@@ -978,6 +984,22 @@ body.touch #hud-right {
     height: 48px;
     padding-bottom: 12px;
     font-size: 14px;
+  }
+
+  /* HUD plus compact : les armes ne débordent pas vers la vague au centre. */
+  .weapon-slot {
+    width: 34px;
+    height: 34px;
+  }
+
+  .slot-icon,
+  .slot-icon img {
+    width: 28px;
+    height: 28px;
+  }
+
+  #hud-left {
+    gap: 6px;
   }
 
   .menu-buttons {

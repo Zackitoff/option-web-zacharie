@@ -34,6 +34,11 @@ G.CONFIG = {
     // 224×126 → ×8 sur un écran 1920×1080 (le héros fait ~256 px de haut).
     baseWidth: 224,
     baseHeight: 126,
+    // Écran en hauteur (téléphone debout) : zone de référence « debout ».
+    // Sinon le jeu cadrerait sur la largeur et montrerait 4× trop de terrain.
+    // 140×224 → ×8 sur un iPhone 15 Pro (on voit ~147×320 pixels de jeu).
+    portraitBaseWidth: 140,
+    portraitBaseHeight: 224,
     voidColor: '#120e1a', // couleur au-delà de la forêt
   },
 

@@ -248,7 +248,10 @@ G.Game = class {
     const dpr = window.devicePixelRatio || 1;
     const pw = window.innerWidth * dpr;
     const ph = window.innerHeight * dpr;
-    return Math.max(1, Math.floor(Math.min(pw / (d.baseWidth * viewFactor), ph / (d.baseHeight * viewFactor))));
+    const portrait = ph > pw;
+    const bw = portrait ? d.portraitBaseWidth || d.baseHeight : d.baseWidth;
+    const bh = portrait ? d.portraitBaseHeight || d.baseWidth : d.baseHeight;
+    return Math.max(1, Math.floor(Math.min(pw / (bw * viewFactor), ph / (bh * viewFactor))));
   }
 
   /* animate = true : transition fluide depuis l'ancien zoom (changement de cran en jeu). */
