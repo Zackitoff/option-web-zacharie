@@ -8,12 +8,29 @@
    - À chaque ouverture en ligne, la liste des fichiers est lue dans
      index.html : les nouveaux sont téléchargés, les anciens effacés.
      Rien à modifier ici quand le jeu change.
+   - Un fichier pas encore gardé est téléchargé EN ENTIER une seule fois (même
+     s'il est demandé plusieurs fois en même temps), puis servi depuis la copie :
+     une musique n'est jamais servie moitié par Internet, moitié par la copie
+     (ça la bloquait juste après une mise à jour).
    - Sur localhost (développement) : toujours Internet d'abord.
    ========================================================================== */
 const CACHE = 'foret-enchantee';
 const SCOPE = self.registration.scope;  // …/Jeu/
 const INDEX = SCOPE + 'index.html';
 const DEV = ['localhost', '127.0.0.1'].includes(self.location.hostname);
+const pending = new Map(); // adresse → téléchargement en cours
+
+/* Télécharge un fichier en entier (une seule fois à la fois) et le garde. */
+function download(url) {
+  if (!pending.has(url)) {
+    pending.set(url, (async () => {
+      const res = await fetch(url, { cache: 'no-store' });
+      if (!res.ok) throw new Error(res.status);
+      await (await caches.open(CACHE)).put(url, res);
+    })().finally(() => pending.delete(url)));
+  }
+  return pending.get(url);
+}
 
 /* Adresses de tous les fichiers du jeu, lues dans index.html (et le CSS). */
 async function wantedUrls(html) {
@@ -39,12 +56,8 @@ async function sync(html) {
   const wanted = await wantedUrls(html);
   const have = new Set((await cache.keys()).map((r) => r.url));
   for (const url of have) if (!wanted.has(url)) await cache.delete(url);
-  await Promise.all([...wanted].filter((u) => !have.has(u) && u !== INDEX).map(async (url) => {
-    try {
-      const res = await fetch(url);
-      if (res.ok) await cache.put(url, res);
-    } catch (e) { /* on réessaiera à la prochaine ouverture */ }
-  }));
+  await Promise.all([...wanted].filter((u) => !have.has(u) && u !== INDEX)
+    .map((url) => download(url).catch(() => { /* on réessaiera à la prochaine ouverture */ })));
 }
 
 /* La page, gardée sans trace de redirection (Safari les refuse). */
@@ -104,13 +117,23 @@ self.addEventListener('fetch', (event) => {
 
   event.respondWith((async () => {
     const range = req.headers.get('range');
-    const cached = await caches.match(req.url);
-    if (cached && !DEV) return range ? partial(cached, range) : cached;
-    try {
-      return await fetch(req);
-    } catch (e) {
-      if (cached) return range ? partial(cached, range) : cached;
-      throw e;
+    const serve = (res) => (range ? partial(res, range) : res);
+    let cached = await caches.match(req.url);
+    if (DEV) {
+      try {
+        return await fetch(req);
+      } catch (e) {
+        if (cached) return serve(cached);
+        throw e;
+      }
     }
+    // Fichier du jeu (avec ?v=) pas encore gardé : on le télécharge en entier d'abord.
+    if (!cached && /[?&]v=[0-9a-f]+/.test(req.url)) {
+      try {
+        await download(req.url);
+        cached = await caches.match(req.url);
+      } catch (e) { /* hors-ligne ou introuvable : on tente Internet tel quel */ }
+    }
+    return cached ? serve(cached) : fetch(req);
   })());
 });

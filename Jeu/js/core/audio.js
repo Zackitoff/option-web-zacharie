@@ -40,8 +40,14 @@ G.audio = {
       // partir tout de suite) ; les autres se chargent à la demande.
       el.preload = key === 'menu' || !loop ? 'auto' : 'metadata';
       el.volume = 0;
-      el.addEventListener('error', () => console.warn(`[audio] Musique introuvable : ${url}`));
-      const t = { el, gain: this.route(el), vol: 0, ended: false };
+      const t = { el, gain: this.route(el), vol: 0, ended: false, reloads: 0, stuck: 0, lastTime: 0 };
+      // Erreur de chargement (réseau coupé, mise à jour en cours…) : on recharge
+      // le morceau (3 essais), au lieu de le laisser muet jusqu'à la prochaine ouverture.
+      el.addEventListener('error', () => {
+        if (t.reloads >= 3) return console.warn(`[audio] Musique introuvable : ${url}`);
+        t.reloads++;
+        setTimeout(() => this.reload(key), 1000 * t.reloads);
+      });
       el.addEventListener('ended', () => { t.ended = true; });
       this.tracks[key] = t;
     }
@@ -104,6 +110,14 @@ G.audio = {
     this.refresh();
   },
 
+  /* Recharge un morceau en panne, et le relance s'il est voulu. */
+  reload(key) {
+    const t = this.tracks[key];
+    t.stuck = 0;
+    t.el.load(); // repart de zéro (il est alors à l'arrêt)
+    if (key === this.current) this.refresh();
+  },
+
   /* Vrai si ce morceau (joué une fois) est terminé, ou s'il n'existe pas. */
   ended(key) {
     const t = this.tracks[key];
@@ -145,6 +159,14 @@ G.audio = {
     if (cur && this.unlocked && !this.muted && cur.el.paused && !cur.ended) {
       cur.retry = (cur.retry || 0) - dt;
       if (cur.retry <= 0) this.refresh();
+    }
+    // Le morceau voulu « joue » mais n'avance plus depuis 3 s (bloqué) : on le recharge.
+    if (cur && !cur.el.paused && G.sfx.ctx && G.sfx.ctx.state === 'running') {
+      if (cur.el.currentTime === cur.lastTime && cur.el.readyState >= 3) { // >= 3 : il a de quoi jouer (pas un simple chargement lent)
+        cur.stuck += dt;
+        if (cur.stuck > 3) this.reload(this.current);
+      } else cur.stuck = 0;
+      cur.lastTime = cur.el.currentTime;
     }
     const step = dt / cfg.fadeTime;
     const full = this.muted ? 0 : cfg.musicVolume;
