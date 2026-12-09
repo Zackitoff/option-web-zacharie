@@ -77,6 +77,8 @@ G.Enemy = class {
     this.typeId = typeof typeId === 'string' ? typeId : t.name;
     this.isBoss = false;
     this.brain = null;          // cerveau de boss (G.BossBrain), sinon null
+    this.untargetable = false;  // boss protégé : ignoré par les armes (bossMechanics.js)
+    this.orbit = null;          // tourne autour d'un autre ennemi (joyaux du roi)
     this.invulnerable = false;  // boss pendant un changement de phase
     this.colorOverride = null;  // couleur de phase d'un boss (placeholder)
     this.type = t;

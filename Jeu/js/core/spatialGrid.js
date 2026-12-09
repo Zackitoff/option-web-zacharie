@@ -19,7 +19,8 @@ G.SpatialGrid = class {
   rebuild(entities) {
     for (const c of this.cells) c.length = 0;
     for (const e of entities) {
-      if (e.alive) this.cells[this.cellIndex(e.x, e.y)].push(e);
+      // Un boss protégé (untargetable) n'est pas rangé : les armes ne le voient pas.
+      if (e.alive && !e.untargetable) this.cells[this.cellIndex(e.x, e.y)].push(e);
     }
   }
 

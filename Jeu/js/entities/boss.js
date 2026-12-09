@@ -30,6 +30,29 @@ G.BossBrain = class {
     this.transition = 0;
     boss.invulnerable = false;
     boss.colorOverride = this.phase.color || null;
+    this.mechanic = null;
+    this.startMechanic(game);
+  }
+
+  /* Point faible de la phase (js/entities/bossMechanics.js), s'il y en a un. */
+  startMechanic(game) {
+    if (this.mechanic && this.mechanic.end) this.mechanic.end(game);
+    this.mechanic = null;
+    const m = this.phase.mechanic;
+    if (m && G.bossMechanics[m.type]) this.mechanic = G.bossMechanics[m.type](this, m, game);
+  }
+
+  /* Appelé par l'attaque « charge » (option obstacles) quand le boss percute une colonne. */
+  onObstacle(o, game) {
+    if (this.mechanic && this.mechanic.onObstacle) this.mechanic.onObstacle(o, game);
+  }
+
+  drawBelow(ctx, game) {
+    if (this.boss.alive && this.mechanic && this.mechanic.drawBelow) this.mechanic.drawBelow(ctx, game);
+  }
+
+  draw(ctx, game) {
+    if (this.boss.alive && this.mechanic && this.mechanic.draw) this.mechanic.draw(ctx, game);
   }
 
   get phase() {
@@ -69,6 +92,18 @@ G.BossBrain = class {
     if (next && b.hp <= next.hpBelow * b.maxHp) {
       this.startPhase(this.phaseIndex + 1, game);
       return;
+    }
+
+    if (this.mechanic) {
+      this.mechanic.update(dt, game);
+      if (this.mechanic.blocking) { // étourdi : ni déplacement ni attaque
+        if (this.pattern && this.pattern.cancel) this.pattern.cancel(game);
+        this.pattern = null;
+        this.timer = Math.max(this.timer, 0.8);
+        b.moveX = 0;
+        b.moveY = 0;
+        return;
+      }
     }
 
     if (this.pattern) {
@@ -141,6 +176,7 @@ G.BossBrain = class {
     game.effects.burst(b.x, b.y, b.colorOverride || b.type.color, 18);
     game.camera.shake(3, 0.3);
     game.showBanner(this.cfg.name.toUpperCase(), this.phase.name || `Phase ${index + 1}`);
+    this.startMechanic(game);
   }
 
   /* Tir d'un projectile ennemi depuis le centre du boss. */
@@ -210,6 +246,16 @@ G.bossPatterns = {
           const a = game.arena;
           const r = b.radius;
           const atEdge = b.x <= r || b.y <= r || b.x >= a.width - r || b.y >= a.height - r;
+          // Option « obstacles » : percuter une colonne arrête la charge (et peut étourdir).
+          const hit = o.obstacles && a.obstacles.find((ob) => Math.hypot(b.x - ob.x, b.y - ob.y) <= ob.r + r + 2);
+          if (hit) {
+            state = 'recover';
+            t = 0;
+            b.moveX = 0;
+            b.moveY = 0;
+            brain.onObstacle(hit, game);
+            return false;
+          }
           if (traveled >= o.distance || atEdge) {
             a.clampCircle(b, r);
             state = 'recover';

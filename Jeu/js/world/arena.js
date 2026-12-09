@@ -13,6 +13,7 @@
 G.Prop = class {
   constructor(key, x, y, flip = false) {
     this.key = key;
+    this.baseKey = key; // image d'origine (restaurée à chaque nouvelle partie)
     this.img = G.assets.get(key);
     this.x = Math.round(x);
     this.y = Math.round(y); // base de l'élément (sert au tri en profondeur)
@@ -23,9 +24,16 @@ G.Prop = class {
     return this.y;
   }
 
+  setKey(key) {
+    const img = G.assets.get(key);
+    if (!img) return;
+    this.key = key;
+    this.img = img;
+  }
+
   isVisible(cam) {
     const img = this.img;
-    if (!img) return false;
+    if (!img || this.hidden) return false;
     return this.x + img.width / 2 > cam.x && this.x - img.width / 2 < cam.x + cam.w
       && this.y > cam.y && this.y - img.height < cam.y + cam.h;
   }
@@ -54,10 +62,19 @@ G.Arena = class {
     this.rand = G.math.seededRandom(cfg.seed);
     this.props = [];
     this.lights = []; // { x, y, key } : positions des éléments lumineux
+    this.obstacles = cfg.obstacles || []; // cercles infranchissables { x, y, r } (colonnes du sanctuaire)
+    this.door = cfg.door ? { ...cfg.door, open: 0, runes: 0 } : null; // porte animée (cinématique)
     this.canvas = this.prerenderGround();
     this.placeLamps();
     this.placeProps();
+    this.placeFixedProps();
     this.placeBorderTrees();
+  }
+
+  /* Point de départ du joueur (centre de l'arène par défaut). */
+  get start() {
+    const s = this.cfg.playerStart;
+    return s ? { x: s.x, y: s.y } : { x: this.width / 2, y: this.height / 2 };
   }
 
   /* ---------- Sol ---------- */
@@ -85,7 +102,9 @@ G.Arena = class {
       }
     }
 
+    this.drawWallFace(g);
     this.drawPaths(g);
+    this.drawFloorRunes(g);
 
     // Petit décor à plat (pas d'herbe ni de fleurs au milieu des chemins).
     const gd = this.cfg.groundDecor;
@@ -99,6 +118,38 @@ G.Arena = class {
       if (this.cfg.lights[key]) this.lights.push({ key, x: pos.x, y: pos.y - img.height / 2 });
     }
     return c;
+  }
+
+  /* Façade du mur du haut (salle fermée, ex. le sanctuaire) : une rangée de
+     tuiles « wallFace » juste au-dessus de la zone jouable. */
+  drawWallFace(g) {
+    const key = this.cfg.wallFace;
+    const img = key && G.assets.get(key);
+    if (!img) return;
+    const b = this.cfg.border;
+    for (let x = -b; x < this.width + b; x += img.width) g.drawImage(img, x + b, b - img.height);
+  }
+
+  /* Rainures de runes gravées dans le sol : segments et cercles en pointillés. */
+  drawFloorRunes(g) {
+    const fr = this.cfg.floorRunes;
+    if (!fr) return;
+    const b = this.cfg.border;
+    const dot = (x, y, i) => {
+      g.fillStyle = i % 6 === 0 ? fr.bright : fr.color;
+      g.fillRect(Math.round(x) + b, Math.round(y) + b, 1, 1);
+    };
+    for (const [x1, y1, x2, y2] of fr.lines || []) {
+      const n = Math.round(Math.hypot(x2 - x1, y2 - y1));
+      for (let i = 0; i <= n; i += 2) dot(x1 + ((x2 - x1) * i) / n, y1 + ((y2 - y1) * i) / n, i / 2);
+    }
+    for (const [cx, cy, r] of fr.circles || []) {
+      const n = Math.round(r * 6);
+      for (let i = 0; i < n; i += 2) {
+        const a = (i / n) * Math.PI * 2;
+        dot(cx + Math.cos(a) * r, cy + Math.sin(a) * r * 0.6, i / 2);
+      }
+    }
   }
 
   /* ---------- Chemins ---------- */
@@ -345,9 +396,33 @@ G.Arena = class {
     }
   }
 
+  /* Éléments placés à la main (colonnes, trône, braseros…). */
+  placeFixedProps() {
+    for (const fp of this.cfg.fixedProps || []) {
+      const img = G.assets.get(fp.key);
+      if (!img) continue;
+      const prop = new G.Prop(fp.key, fp.x, fp.y, !!fp.flip);
+      prop.id = fp.id || null; // pour le retirer plus tard (ex. le roi qui quitte son trône)
+      this.props.push(prop);
+      const l = this.cfg.lights[fp.key];
+      if (l) this.lights.push({ key: fp.key, x: fp.x, y: fp.y - (l.height ?? img.height / 2) });
+    }
+  }
+
+  /* Change l'image d'un élément placé à la main (ex. le trône qui fleurit). */
+  setPropKey(id, key) {
+    for (const p of this.props) if (p.id === id) p.setKey(key);
+  }
+
+  /* Cache / remontre un élément placé à la main (par son « id »). */
+  showProp(id, visible) {
+    for (const p of this.props) if (p.id === id) p.hidden = !visible;
+  }
+
   /* Rangées d'arbres juste à l'extérieur de la zone jouable, sur les 4 côtés. */
   placeBorderTrees() {
     const bt = this.cfg.borderTrees;
+    if (!bt || !bt.rows) return;
     const kinds = bt.kinds.filter((k) => G.assets.get(k));
     if (!kinds.length) return;
     const { width: w, height: h } = this;
@@ -377,10 +452,54 @@ G.Arena = class {
   clampCircle(e, r) {
     e.x = G.math.clamp(e.x, r, this.width - r);
     e.y = G.math.clamp(e.y, r, this.height - r);
+    // Obstacles : on repousse l'entité hors du cercle.
+    for (const o of this.obstacles) {
+      const dx = e.x - o.x;
+      const dy = e.y - o.y;
+      const min = o.r + r;
+      const d2 = dx * dx + dy * dy;
+      if (d2 >= min * min) continue;
+      const d = Math.sqrt(d2) || 0.01;
+      e.x = o.x + (dx / d) * min;
+      e.y = o.y + (dy / d) * min;
+    }
   }
 
   draw(ctx) {
     const b = this.cfg.border;
     ctx.drawImage(this.canvas, -b, -b);
+    if (this.door) this.drawDoor(ctx);
+  }
+
+  /* Porte du sanctuaire : cadre, battant qui s'enfonce dans le sol (open : 0 → 1),
+     runes qui s'allument une à une (runes : nombre de runes allumées). */
+  drawDoor(ctx) {
+    const d = this.door;
+    const frame = G.assets.get(d.frame);
+    const panel = G.assets.get(d.panel);
+    if (!frame) return;
+    const left = Math.round(d.x - frame.width / 2);
+    const top = Math.round(d.y - frame.height);
+    ctx.drawImage(frame, left, top);
+    if (!panel) return;
+    const px = left + d.panelX;
+    const py = top + d.panelY;
+    const shift = Math.round(panel.height * d.open);
+    const h = panel.height - shift;
+    if (h > 0) {
+      ctx.drawImage(panel, 0, 0, panel.width, h, px, py + shift, panel.width, h);
+      // Runes allumées (seulement sur la partie encore visible du battant).
+      const lit = Math.floor(d.runes);
+      d.runeSpots.forEach(([rx, ry], i) => {
+        if (i >= lit || ry + shift > panel.height - 3) return;
+        const x = px + rx;
+        const y = py + ry + shift;
+        ctx.fillStyle = d.runeColor;
+        ctx.fillRect(x, y - 2, 1, 5);
+        ctx.fillRect(x - 1, y - 1, 3, 2);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(x, y, 1, 1);
+      });
+    }
   }
 };

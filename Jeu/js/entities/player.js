@@ -38,6 +38,7 @@ G.Player = class {
     this.god = false;    // mode invincible (debug)
     this.pushX = 0;      // poussée subie (onde de choc d'un boss), freinée à chaque image
     this.pushY = 0;
+    this.hidden = false; // caché (cinématique : pas encore entré dans la scène)
   }
 
   /* ---------- Dégâts ---------- */
@@ -195,6 +196,7 @@ G.Player = class {
   }
 
   draw(ctx, alpha) {
+    if (this.hidden) return;
     const s = this.cfg.sprite;
     const p = this.renderPos(alpha);
     const x = Math.round(p.x);
@@ -236,7 +238,7 @@ G.Player = class {
       ctx.fillRect(x - 8, top + 6, 16, 24);
     }
 
-    if (this.cfg.showHpBar) {
+    if (this.cfg.showHpBar && !(G.game && G.game.state === 'story')) { // pas de barre pendant les cinématiques
       const w = 20;
       const bx = x - w / 2;
       const by = sy + 4;

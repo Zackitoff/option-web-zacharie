@@ -274,6 +274,231 @@ html, body {
   display: block;
 }
 
+/* ---------- Fin du jeu : « FIN » et crédits ---------- */
+#finale {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 20px;
+  box-sizing: border-box;
+  background: #07050b;
+  color: #e8dfff;
+  font-family: 'Chiffres', Georgia, 'Times New Roman', serif;
+  text-align: center;
+  z-index: 12;
+  cursor: pointer;
+}
+
+#finale[hidden] {
+  display: none;
+}
+
+#finale-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font: italic 17px/1.35 'Chiffres', Georgia, serif;
+}
+
+#finale-lines span {
+  opacity: 0;
+  animation: finale-line 1s ease forwards;
+}
+
+#finale-lines span.big {
+  font: bold 22px 'Chiffres', Georgia, serif;
+  font-style: normal;
+  color: #ffe28a;
+  text-shadow: 2px 2px 0 #120e1a;
+}
+
+#finale-hint {
+  margin-top: 10px;
+  font: italic 13px 'Chiffres', Georgia, serif;
+  color: #8d86a3;
+  opacity: 0;
+  animation: finale-line 1s ease forwards;
+}
+
+@keyframes finale-line {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ---------- Autel des offrandes (niveau 3) ---------- */
+#altar {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px;
+  box-sizing: border-box;
+  background: rgba(26, 18, 11, 0.8);
+  font-family: 'Chiffres', Georgia, 'Times New Roman', serif;
+  color: #fff;
+  z-index: 10;
+}
+
+#altar[hidden] {
+  display: none;
+}
+
+#altar-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 120px);
+  gap: 10px;
+  margin: 10px 0 4px;
+}
+
+/* Une arme : petit cadre d'argent, doré quand elle est prise. */
+.altar-item {
+  position: relative;
+  box-sizing: border-box;
+  height: 104px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border: 14px solid transparent;
+  border-image: url(../assets/ui/panel_silver.png?v=003a8c0e) 10 fill / 14px stretch;
+  background: none;
+  image-rendering: pixelated;
+  color: #fff;
+  font-family: 'Chiffres', Georgia, 'Times New Roman', serif;
+  cursor: pointer;
+  filter: drop-shadow(4px 4px 0 rgba(18, 14, 26, 0.7));
+  transition: transform 0.08s steps(2);
+}
+
+.altar-item.chosen {
+  border-image-source: url(../assets/ui/panel.png?v=b2025915);
+}
+
+.altar-item.selected {
+  transform: translateY(-5px);
+  outline: 3px solid #5ff2d8;
+  outline-offset: -3px;
+}
+
+.altar-item.dim {
+  opacity: 0.45;
+}
+
+.altar-icon img,
+.altar-icon {
+  width: 32px;
+  height: 32px;
+  image-rendering: pixelated;
+  display: block;
+}
+
+.altar-name {
+  font: bold 13px/1.1 'Chiffres', Georgia, serif;
+  color: #ffe28a;
+  text-align: center;
+  text-shadow: 2px 2px 0 #120e1a;
+}
+
+.altar-check {
+  position: absolute;
+  top: -10px;
+  right: -10px;
+  width: 16px;
+  height: 16px;
+  display: none;
+  background: #5ff2d8;
+  border: 3px solid #120e1a;
+  box-sizing: border-box;
+}
+
+.altar-item.chosen .altar-check {
+  display: block;
+}
+
+#altar-desc {
+  min-height: 20px;
+  font: italic 15px 'Chiffres', Georgia, serif;
+  color: #e8dfff;
+  text-shadow: 2px 2px 0 #120e1a;
+  text-align: center;
+}
+
+.altar-foot {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 18px;
+}
+
+#altar-count {
+  font: bold 20px 'Chiffres', Georgia, serif;
+  color: #5ff2d8;
+  text-shadow: 2px 2px 0 #120e1a;
+}
+
+#altar-go {
+  min-width: 220px;
+}
+
+#altar-go:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* Écran étroit (téléphone debout) : 3 colonnes. */
+@media (max-width: 820px) {
+  #altar-grid {
+    grid-template-columns: repeat(3, min(30vw, 120px));
+    gap: 6px;
+    margin: 4px 0 2px;
+  }
+
+  .altar-item {
+    height: 84px;
+  }
+}
+
+/* Écran bas (téléphone couché) : 6 colonnes compactes. */
+@media (max-height: 500px) {
+  #altar-grid {
+    grid-template-columns: repeat(6, min(15vw, 110px));
+    gap: 6px;
+    margin: 2px 0;
+  }
+
+  .altar-item {
+    height: 72px;
+    border-width: 10px;
+  }
+
+  .altar-icon img,
+  .altar-icon {
+    width: 24px;
+    height: 24px;
+  }
+
+  .altar-name {
+    font-size: 11px;
+  }
+
+  #altar-desc {
+    font-size: 13px;
+  }
+
+  #altar-go {
+    min-width: 160px;
+  }
+}
+
 /* ==========================================================================
    HUD (interface en jeu)
    Style pixel : bords pleins, ombres décalées, aucun dégradé lissé.

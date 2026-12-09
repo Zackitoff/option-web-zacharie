@@ -14,6 +14,7 @@ G.Game = class {
     this.orbs = new G.XpOrbSystem();
     this.potions = new G.PotionSystem();
     this.levelUpScreen = new G.LevelUpScreen();
+    this.altarScreen = new G.AltarScreen();
 
     this.enemies = [];
     this.enemyPool = [];
@@ -120,13 +121,21 @@ G.Game = class {
   reset() {
     if (this.cutscene) this.cutscene.close(); // retour au menu pendant une cinématique
     this.cutscene = null;
-    this.player = new G.Player(this.arena.width / 2, this.arena.height / 2);
+    const start = this.arena.start;
+    this.player = new G.Player(start.x, start.y);
+    for (const pr of this.arena.props) { // le roi retrouve son trône, le trône redevient de pierre
+      pr.hidden = false;
+      if (pr.key !== pr.baseKey) pr.setKey(pr.baseKey);
+    }
+    if (this.arena.door) { this.arena.door.open = 1; this.arena.door.runes = this.arena.door.runeSpots.length; }
     while (this.enemies.length) this.enemyPool.push(this.enemies.pop());
     this.projectiles.clear();
     this.hazards.clear();
     this.orbs.clear();
     this.potions.clear();
     this.levelUpScreen.hide();
+    this.altarScreen.hide();
+    document.getElementById('finale').hidden = true;
     this.zoomAnim = null;
     this.camera.shakeTime = 0; // nouvelle partie : plus aucun tremblement
     this.camera.shakeMag = 0;
@@ -163,8 +172,14 @@ G.Game = class {
     this.endScreen.hide();
     this.reset();
     const intro = withIntro && G.CONFIG.story && G.CONFIG.story.intro;
-    if (!intro || !intro.length) {
+    const begin = () => {
+      this.state = 'playing';
       this.hud.show(true);
+      this.waves.startWave(0); // relance la vague 1 (et son titre) maintenant
+    };
+    if (!intro || !intro.length) {
+      if (G.CONFIG.altar) this.openAltar(begin);
+      else this.hud.show(true);
       return;
     }
     this.state = 'story';
@@ -173,10 +188,26 @@ G.Game = class {
     this.cutscene = new G.Cutscene(this, intro, {
       onEnd: () => {
         this.cutscene = null;
-        this.state = 'playing';
-        this.hud.show(true);
-        this.waves.startWave(0); // relance la vague 1 (et son titre) maintenant
+        if (G.CONFIG.altar) this.openAltar(begin);
+        else begin();
       },
+    });
+  }
+
+  /* Autel des offrandes (niveau 3) : les armes choisies remplacent celles de
+     départ et commencent directement au niveau « weaponLevel ». */
+  openAltar(onDone) {
+    this.state = 'altar';
+    this.hud.show(false);
+    this.bannerEl.classList.remove('show');
+    this.altarScreen.show((ids) => {
+      const p = this.player;
+      p.weapons.length = 0;
+      for (const id of ids) {
+        const w = p.addWeapon(id);
+        while (w && w.level < G.CONFIG.altar.weaponLevel && w.levelUp());
+      }
+      onDone();
     });
   }
 
@@ -194,9 +225,41 @@ G.Game = class {
       boss,
       onEnd: () => {
         this.cutscene = null;
-        this.onVictory(0.4);
+        if (G.CONFIG.ui.credits) this.showFinale();
+        else this.onVictory(0.4);
       },
     });
+  }
+
+  /* Dernier niveau : écran « FIN » avec les crédits (G.CONFIG.ui.credits),
+     puis l'écran de victoire habituel. Les lignes apparaissent une à une. */
+  showFinale() {
+    const ui = G.CONFIG.ui;
+    const el = document.getElementById('finale');
+    G.pixelText.apply(document.getElementById('finale-title'), ui.finaleTitle || 'FIN', { size: 22, scale: 4, spacing: 2, palette: 'gold' });
+    const lines = document.getElementById('finale-lines');
+    lines.replaceChildren(...ui.credits.map((line, i) => {
+      const s = document.createElement('span');
+      const big = line.startsWith('#');
+      s.textContent = big ? line.slice(1).trim() : line;
+      if (big) s.className = 'big';
+      s.style.animationDelay = `${1 + i * 0.9}s`;
+      return s;
+    }));
+    const wait = 1 + ui.credits.length * 0.9;
+    document.getElementById('finale-hint').style.animationDelay = `${wait}s`;
+    this.state = 'finale';
+    this.finaleTimer = wait;
+    this.hud.show(false);
+    el.hidden = false;
+    const close = () => {
+      if (this.state !== 'finale' || this.finaleTimer > 0) return;
+      el.hidden = true;
+      el.removeEventListener('pointerdown', close);
+      this.onVictory(0.2);
+    };
+    this.closeFinale = close;
+    el.addEventListener('pointerdown', close);
   }
 
   pause() {
@@ -398,6 +461,17 @@ G.Game = class {
         this.menuScreen.update(dt, G.input);
         G.input.endUpdate();
         return;
+      case 'finale': {
+        this.finaleTimer -= dt;
+        const ok = ['Enter', 'NumpadEnter', 'Space', 'Escape'].some((k) => G.input.wasPressed(k)) || G.input.wasPadPressed(0);
+        if (ok && this.closeFinale) this.closeFinale();
+        G.input.endUpdate();
+        return;
+      }
+      case 'altar':
+        this.altarScreen.update(dt, G.input);
+        G.input.endUpdate();
+        return;
       case 'levelup':
         this.levelUpScreen.update(dt, G.input);
         G.input.endUpdate();
@@ -468,13 +542,13 @@ G.Game = class {
 
   /* Morceau qui correspond à la situation (clés de data/audio.json). */
   musicKey() {
-    if (this.state === 'menu') return 'menu';
+    if (this.state === 'menu' || this.state === 'altar') return 'menu';
     // Intro : la musique du menu continue jusqu'au début de la vague 1.
     if (this.state === 'story' && this.cutscene && !this.cutscene.boss) return 'menu';
     const w = this.waves;
     const lastWave = w.index + 1 >= w.count;
     // Victoire : dès que le dernier boss tombe, et jusqu'à l'écran de fin.
-    if (this.state === 'victory' || w.state === 'done' || (w.state === 'cleared' && lastWave)) return 'victory';
+    if (this.state === 'victory' || this.state === 'finale' || w.state === 'done' || (w.state === 'cleared' && lastWave)) return 'victory';
     // Défaite : le jingle, puis la musique du menu sur l'écran de fin.
     if (this.state === 'dead') {
       if (!G.audio.ended('defeat')) return 'defeat';
@@ -583,11 +657,14 @@ G.Game = class {
     this.orbs.draw(ctx, cam, alpha);
     this.potions.draw(ctx, cam, this);
     this.hazards.draw(ctx);
+    const brain = this.waves.boss && this.waves.boss.brain;
+    if (brain) brain.drawBelow(ctx, this); // dalles de lumière (point faible du roi)
     this.renderAlpha = alpha; // pour les armes qui suivent la position interpolée du joueur
     for (const w of this.player.weapons) if (w.drawBelow) w.drawBelow(ctx, this);
     this.drawEntities(ctx, alpha);
     this.drawFallenBoss(ctx, alpha);
     this.projectiles.draw(ctx, alpha, this);
+    if (brain) brain.draw(ctx, this); // bouclier, étoiles d'étourdissement…
     // Deux passes : les armes « drawOnTop » (ex. lames orbitales) passent par-dessus les autres.
     for (const w of this.player.weapons) if (!w.drawOnTop) w.draw(ctx, this);
     for (const w of this.player.weapons) if (w.drawOnTop) w.draw(ctx, this);
@@ -596,6 +673,12 @@ G.Game = class {
     if (this.debug && G.CONFIG.debug.showHitboxes) this.drawHitboxes(alpha);
     ctx.restore();
     this.ambience.drawOverlay(ctx, cam); // rayons de soleil, voile (si le niveau en a)
+    if (this.cutscene && this.cutscene.black > 0) { // fondu au noir d'une cinématique
+      ctx.globalAlpha = this.cutscene.black;
+      ctx.fillStyle = '#000000';
+      ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+      ctx.globalAlpha = 1;
+    }
 
     // --- Écran (interface) ---
     this.drawTouchJoystick();

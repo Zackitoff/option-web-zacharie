@@ -43,7 +43,7 @@ Statistiques propres à chaque arme :
 - **Feux follets** : `damage`, `cooldown` (avant qu'un feu follet réapparaisse), `count`, `radius` (explosion), `speed`, `seekRange`, `knockback`, plus `orbitRadius`.
 - **Armure d'épines** : `damage` et `tickInterval` (blessure au contact), `reach` (portée des épines, en px), `burstDamage`, `radius` et `knockback` (riposte quand tu es touchée), `protection` (comme le champ de force).
 
-Avec 12 armes pour 6 emplacements (`maxWeapons` dans `cards.json`), il faut choisir : chaque partie est différente.
+Avec 10 armes pour 6 emplacements (`maxWeapons` dans `cards.json`), il faut choisir : chaque partie est différente.
 
 Pour une **nouvelle arme**, il faut aussi un fichier de code dans `js/weapons/` (voir `js/weapons/weapon.js`).
 
@@ -165,6 +165,7 @@ Si une image est absente, le jeu affiche une forme de couleur à la place et con
 Les sprites du dossier `assets/sprites/provisoires/` sont **provisoires**. Ils ont été générés par `tools/gen_provisoires.py` en attendant les vrais :
 - icônes Épée, Champ de force, Hâte, Envergure, Lames orbitales, Éclair en chaîne ;
 - icônes Pluie d'étoiles, Runes sylvestres, Feux follets, Armure d'épines, dessinées pixel par pixel dans `tools/gen_armes.py` ;
+- tout le niveau 3 (`n3_…` : dalles, murs, colonnes, porte, bornes, autel, trône et trône fleuri, le Roi, ses joyaux), dessiné par `tools/gen_niveau3.py`. Le Roi du niveau 3 (`n3_roi`, un vieil homme) est différent du Roi déchu squelette du niveau 1 (`boss_roi`) ;
 - ennemis Résistant (golem) et Tireur (mage) ;
 - les 3 boss ;
 - tout le niveau 2 (`n2_…` : Champignon, Spore, Souche moisie, Vesse cracheuse, Amanite, Vesse géante, Reine Mycélium), dessinés pixel par pixel dans `tools/gen_niveau2.py` (une lettre = une couleur).
@@ -205,3 +206,31 @@ Sections possibles :
 - `story` : `intro`, `ending` et les nouveaux `speakers` (même format que `story.json`).
 
 Pour revenir au niveau 1 seul pendant les tests : dans la console du navigateur, `localStorage.removeItem('levelUnlocked')` puis recharge la page.
+
+## `niveau3.json` : le niveau 3, « Le Sanctuaire du Trône »
+
+Il se débloque en battant la Reine Mycélium. Même principe que `niveau2.json` (seulement ce qui change). Le déroulement : cinématique d'entrée → autel → courte vague → le Roi → cinématique de fin → écran « FIN » → victoire.
+
+**La salle** (`arena`) : petite salle fermée (`width`, `height`), sans chemins (`"paths": null`) ni décor au hasard.
+- `floorTiles`, `outsideTile` (mur autour), `wallFace` (façade du mur du haut) ;
+- `floorRunes` : lignes gravées au sol (`lines` : `[x1, y1, x2, y2]`, `circles` : `[x, y, rayon]`, `color`, `bright`) ;
+- `fixedProps` : décor placé à la main (`key`, `x`, `y` = la base ; `id` pour s'en servir dans une cinématique : `throne`, `king`) ;
+- `obstacles` : cercles infranchissables `{ x, y, r }` (les colonnes, l'autel). Le roi s'y assomme en phase 2 ;
+- `door` : la porte de l'intro (`runeSpots` = position des runes sur le battant) ;
+- `playerStart` : point de départ de la princesse.
+
+**L'autel** (`altar`) : `picks` (nombre d'armes à choisir), `weaponLevel` (leur niveau de départ), `title`, `subtitle`, `button`. Sans section `altar`, pas d'autel (niveaux 1 et 2).
+
+**Le Roi** (`bosses`) : un boss normal, avec en plus :
+- `spawnAt` : `{ x, y, prop }` il apparaît là, et le décor `prop` (le roi assis) disparaît ;
+- `bannerSub` : la consigne affichée à son arrivée ;
+- dans chaque phase, une **`mechanic`** (le point faible, code dans `js/entities/bossMechanics.js`). Tant que le roi est protégé, les armes ne le visent pas :
+  - `jewels` : `count` joyaux (type d'ennemi `enemy`, ici `joyau` défini dans `enemies`) tournent autour de lui (`radius`, `spin`) ; protégé tant qu'il en reste ;
+  - `pillars` : protégé, sauf pendant `stunTime` secondes après avoir percuté une colonne en chargeant (il faut `"obstacles": true` sur ses attaques `charge`) ;
+  - `pact` : bouclier ; rester `chargeTime` secondes sur une des `slabs` (`[x, y]`, rayon `radius`) le brise pendant `breakTime` secondes ; la dalle se recharge en `cooldown` secondes ;
+  - `brokenText` / `stunText` / `breakText` (+ `…Sub`) : la bannière affichée à ce moment.
+
+**Les cinématiques** (`story.intro`, `story.ending`) mélangent répliques et actions de mise en scène (`{ "do": … }`) : `fade`, `focus`, `player`, `walk`, `door`, `vanish`, `prop`, `wait`, `shake`, `sound`. Détail en tête de `js/ui/cutscene.js`.
+
+**L'écran « FIN »** (`ui`) : `finaleTitle` et `credits` (une ligne par entrée ; une ligne qui commence par `#` est écrite en grand et en doré). Sans `credits`, la victoire s'affiche directement.
+

@@ -1,0 +1,658 @@
+{
+  "name": "Le Sanctuaire du Trône",
+  "display": {
+    "voidColor": "#1a120b"
+  },
+  "arena": {
+    "width": 400,
+    "height": 360,
+    "seed": 31,
+    "fallbackColors": [
+      "#9c7f56",
+      "#b99a6c"
+    ],
+    "floorTiles": {
+      "floor_0": 0,
+      "floor_1": 0,
+      "floor_2": 0,
+      "floor_3": 0,
+      "floor_4": 0,
+      "floor_5": 0,
+      "n3_floor_0": 4,
+      "n3_floor_1": 4,
+      "n3_floor_2": 3,
+      "n3_floor_3": 1
+    },
+    "outsideTile": "n3_wall",
+    "wallFace": "n3_wall_face",
+    "paths": null,
+    "groundDecor": {
+      "count": 0
+    },
+    "props": {
+      "count": 0
+    },
+    "borderTrees": {
+      "rows": 0
+    },
+    "playerStart": {
+      "x": 200,
+      "y": 262
+    },
+    "floorRunes": {
+      "color": "#3d6a72",
+      "bright": "#5fcde4",
+      "lines": [
+        [
+          192,
+          354,
+          192,
+          128
+        ],
+        [
+          208,
+          354,
+          208,
+          128
+        ],
+        [
+          40,
+          220,
+          166,
+          220
+        ],
+        [
+          234,
+          220,
+          360,
+          220
+        ],
+        [
+          150,
+          128,
+          250,
+          128
+        ]
+      ],
+      "circles": [
+        [
+          200,
+          220,
+          34
+        ],
+        [
+          200,
+          220,
+          22
+        ],
+        [
+          110,
+          167,
+          16
+        ],
+        [
+          290,
+          167,
+          16
+        ],
+        [
+          110,
+          277,
+          16
+        ],
+        [
+          290,
+          277,
+          16
+        ]
+      ]
+    },
+    "fixedProps": [
+      {
+        "key": "n3_throne",
+        "x": 200,
+        "y": 100,
+        "id": "throne"
+      },
+      {
+        "key": "n3_roi",
+        "x": 200,
+        "y": 112,
+        "id": "king"
+      },
+      {
+        "key": "n3_pillar",
+        "x": 110,
+        "y": 165
+      },
+      {
+        "key": "n3_pillar",
+        "x": 290,
+        "y": 165
+      },
+      {
+        "key": "n3_pillar",
+        "x": 110,
+        "y": 275
+      },
+      {
+        "key": "n3_pillar",
+        "x": 290,
+        "y": 275
+      },
+      {
+        "key": "n3_brazier",
+        "x": 146,
+        "y": 92
+      },
+      {
+        "key": "n3_brazier",
+        "x": 254,
+        "y": 92
+      },
+      {
+        "key": "n3_brazier",
+        "x": 30,
+        "y": 150
+      },
+      {
+        "key": "n3_brazier",
+        "x": 370,
+        "y": 150
+      },
+      {
+        "key": "n3_brazier",
+        "x": 30,
+        "y": 330
+      },
+      {
+        "key": "n3_brazier",
+        "x": 370,
+        "y": 330
+      },
+      {
+        "key": "n3_altar",
+        "x": 200,
+        "y": 232
+      }
+    ],
+    "obstacles": [
+      {
+        "x": 110,
+        "y": 162,
+        "r": 9
+      },
+      {
+        "x": 290,
+        "y": 162,
+        "r": 9
+      },
+      {
+        "x": 110,
+        "y": 272,
+        "r": 9
+      },
+      {
+        "x": 290,
+        "y": 272,
+        "r": 9
+      },
+      {
+        "x": 200,
+        "y": 226,
+        "r": 13
+      }
+    ],
+    "door": {
+      "x": 200,
+      "y": 382,
+      "frame": "n3_door",
+      "panel": "n3_door_panel",
+      "panelX": 10,
+      "panelY": 10,
+      "runeColor": "#5fcde4",
+      "runeSpots": [
+        [
+          6,
+          5
+        ],
+        [
+          21,
+          5
+        ],
+        [
+          6,
+          14
+        ],
+        [
+          21,
+          14
+        ],
+        [
+          14,
+          24
+        ]
+      ]
+    },
+    "lights": {
+      "n3_brazier": {
+        "color": "#5fcde4",
+        "radius": 28,
+        "alpha": 0.26,
+        "flicker": true,
+        "height": 18
+      },
+      "n3_pillar": {
+        "color": "#5fcde4",
+        "radius": 12,
+        "alpha": 0.12,
+        "height": 26
+      },
+      "n3_altar": {
+        "color": "#5fcde4",
+        "radius": 22,
+        "alpha": 0.28,
+        "flicker": true,
+        "height": 24
+      }
+    },
+    "fireflies": {
+      "count": 45,
+      "colors": [
+        "#5fcde4",
+        "#cbf6ff",
+        "#2e7fa0"
+      ]
+    },
+    "vignette": {
+      "color": "#140c06",
+      "alpha": 0.55,
+      "inner": 0.4
+    }
+  },
+  "ui": {
+    "levelName": "Le Sanctuaire du Trône",
+    "subtitle": "Niveau 3 : le sanctuaire du trône.",
+    "victorySub": "La forêt a désormais une reine.",
+    "finaleTitle": "FIN",
+    "credits": [
+      "# Thorn Princess",
+      "La forêt enchantée · La Moisissure · Le Sanctuaire du Trône",
+      "La forêt a retrouvé sa reine.",
+      "# Merci d'avoir joué !"
+    ]
+  },
+  "waves": {
+    "list": [
+      {
+        "title": "Le sanctuaire",
+        "duration": 20,
+        "maxAlive": 10,
+        "scale": {
+          "hp": 2.2,
+          "damage": 1.4,
+          "speed": 1.0
+        },
+        "segments": [
+          {
+            "from": 0,
+            "interval": 2.0,
+            "batch": 1,
+            "weights": {
+              "basic": 3,
+              "tank": 1,
+              "ranged": 1
+            }
+          }
+        ],
+        "events": []
+      }
+    ]
+  },
+  "bosses": [
+    {
+      "name": "Le Roi",
+      "behavior": "boss",
+      "hp": 3000,
+      "speed": 40,
+      "damage": 26,
+      "radius": 13,
+      "xp": 300,
+      "knockbackResist": 1,
+      "showHpBar": false,
+      "sprite": {
+        "key": "n3_roi",
+        "anchorX": 24,
+        "anchorY": 30,
+        "feetY": 46,
+        "nativeFacing": 1,
+        "bobPixels": 1,
+        "bobPeriod": 0.6
+      },
+      "shape": "square",
+      "size": 28,
+      "color": "#ac3232",
+      "transitionTime": 1.6,
+      "spawnAt": {
+        "x": 200,
+        "y": 116,
+        "prop": "king"
+      },
+      "phases": [
+        {
+          "name": "La Couronne",
+          "hpBelow": 1,
+          "speedMult": 0.8,
+          "pause": 1.5,
+          "mechanic": {
+            "type": "jewels",
+            "count": 4,
+            "enemy": "joyau",
+            "radius": 28,
+            "spin": 1.2,
+            "lift": 14,
+            "brokenText": "COURONNE BRISÉE",
+            "brokenSub": "Le roi est vulnérable !"
+          },
+          "patterns": [
+            {
+              "type": "fan",
+              "volleys": 2
+            },
+            {
+              "type": "ring",
+              "count": 12,
+              "gap": 3
+            }
+          ]
+        },
+        {
+          "name": "Le Sceptre : attire-le contre une colonne",
+          "hpBelow": 0.66,
+          "speedMult": 1,
+          "pause": 0.9,
+          "mechanic": {
+            "type": "pillars",
+            "stunTime": 4,
+            "stunText": "ÉTOURDI !",
+            "stunSub": "Frappe maintenant !"
+          },
+          "patterns": [
+            {
+              "type": "charge",
+              "obstacles": true,
+              "repeats": 2,
+              "speed": 230,
+              "distance": 340,
+              "windup": 1.0,
+              "trackTime": 0.7
+            },
+            {
+              "type": "charge",
+              "obstacles": true,
+              "repeats": 1,
+              "speed": 230,
+              "distance": 340,
+              "windup": 1.0,
+              "trackTime": 0.7
+            },
+            {
+              "type": "slam",
+              "count": 3
+            }
+          ]
+        },
+        {
+          "name": "Le Pacte : tiens-toi sur les dalles de lumière",
+          "hpBelow": 0.33,
+          "speedMult": 0.9,
+          "pause": 1.2,
+          "color": "#d77bba",
+          "mechanic": {
+            "type": "pact",
+            "slabs": [
+              [
+                60,
+                120
+              ],
+              [
+                340,
+                120
+              ],
+              [
+                200,
+                335
+              ]
+            ],
+            "radius": 12,
+            "chargeTime": 1.4,
+            "breakTime": 5,
+            "cooldown": 9,
+            "breakText": "BOUCLIER BRISÉ",
+            "breakSub": "Frappe maintenant !"
+          },
+          "patterns": [
+            {
+              "type": "summon",
+              "enemy": "basic",
+              "count": 5
+            },
+            {
+              "type": "rain",
+              "count": 7
+            },
+            {
+              "type": "spiral",
+              "duration": 2.0
+            },
+            {
+              "type": "summon",
+              "enemy": "fast",
+              "count": 4
+            }
+          ]
+        }
+      ],
+      "bannerSub": "Le Roi : brise les 4 joyaux de sa couronne"
+    }
+  ],
+  "story": {
+    "speakers": {
+      "king": {
+        "name": "Le Roi",
+        "portrait": "n3_roi"
+      }
+    },
+    "intro": [
+      {
+        "do": "fade",
+        "to": 1,
+        "time": 0
+      },
+      {
+        "do": "door",
+        "runes": 0,
+        "open": 0,
+        "time": 0
+      },
+      {
+        "do": "player",
+        "x": 200,
+        "y": 366,
+        "visible": false
+      },
+      {
+        "do": "focus",
+        "x": 200,
+        "y": 370,
+        "time": 0
+      },
+      {
+        "who": "narrator",
+        "text": "Au plus profond de la forêt dort un sanctuaire oublié. Sa porte ne s'ouvre que pour le sang royal."
+      },
+      {
+        "do": "fade",
+        "to": 0,
+        "time": 1.2
+      },
+      {
+        "do": "wait",
+        "time": 0.6
+      },
+      {
+        "do": "door",
+        "runes": 5,
+        "time": 2.6
+      },
+      {
+        "do": "wait",
+        "time": 0.4
+      },
+      {
+        "do": "door",
+        "open": 1,
+        "time": 1.6
+      },
+      {
+        "do": "player",
+        "visible": true
+      },
+      {
+        "do": "walk",
+        "x": 200,
+        "y": 262,
+        "time": 2.2
+      },
+      {
+        "do": "focus",
+        "x": 200,
+        "y": 140,
+        "time": 1.8
+      },
+      {
+        "who": "narrator",
+        "text": "Au fond du sanctuaire, un trône de pierre. Et sur ce trône, un homme fatigué qui serre sa couronne."
+      },
+      {
+        "who": "king",
+        "text": "Tu es venue jusqu'ici… ma fille."
+      },
+      {
+        "who": "princess",
+        "text": "C'est toi qui as ouvert les sentiers. Les gardiens, la Moisissure…"
+      },
+      {
+        "who": "king",
+        "text": "Ils m'avaient promis que je resterais roi. Une forêt contre une couronne… c'était un bon marché."
+      },
+      {
+        "who": "princess",
+        "text": "Alors je vais te la reprendre."
+      },
+      {
+        "do": "focus",
+        "player": true,
+        "time": 1.2
+      }
+    ],
+    "ending": [
+      {
+        "who": "king",
+        "text": "Je voulais juste… rester roi."
+      },
+      {
+        "who": "princess",
+        "text": "Un roi qui vend sa forêt n'est plus roi de rien."
+      },
+      {
+        "do": "vanish",
+        "time": 2.2
+      },
+      {
+        "do": "focus",
+        "x": 200,
+        "y": 120,
+        "time": 1.4
+      },
+      {
+        "do": "walk",
+        "x": 200,
+        "y": 128,
+        "time": 2.2
+      },
+      {
+        "who": "narrator",
+        "text": "La princesse monte les marches. Les ronces s'écartent devant elle et forment un trône vivant."
+      },
+      {
+        "do": "prop",
+        "id": "throne",
+        "key": "n3_throne_vivant",
+        "burst": [
+          "#d95763",
+          "#99e550",
+          "#ffc2e6",
+          "#6abe30"
+        ]
+      },
+      {
+        "do": "wait",
+        "time": 0.8
+      },
+      {
+        "do": "walk",
+        "x": 200,
+        "y": 96,
+        "time": 0.8
+      },
+      {
+        "do": "wait",
+        "time": 0.6
+      },
+      {
+        "who": "princess",
+        "text": "La forêt a désormais une reine. Et elle ne sera jamais à vendre."
+      },
+      {
+        "do": "fade",
+        "to": 1,
+        "time": 1.6
+      }
+    ]
+  },
+  "altar": {
+    "picks": 4,
+    "weaponLevel": 4,
+    "title": "L'AUTEL",
+    "subtitle": "Offre-toi 4 armes : elles commencent au niveau 4",
+    "button": "OFFRIR"
+  },
+  "enemies": {
+    "types": {
+      "joyau": {
+        "name": "Joyau de la couronne",
+        "behavior": "orbit",
+        "hp": 240,
+        "speed": 0,
+        "damage": 0,
+        "radius": 6,
+        "xp": 12,
+        "knockbackResist": 1,
+        "showHpBar": true,
+        "sprite": {
+          "key": "n3_joyau",
+          "anchorX": 8,
+          "anchorY": 9,
+          "feetY": 14,
+          "nativeFacing": 1,
+          "bobPixels": 0,
+          "bobPeriod": 1
+        },
+        "shape": "circle",
+        "size": 10,
+        "color": "#ac3232"
+      }
+    }
+  }
+}

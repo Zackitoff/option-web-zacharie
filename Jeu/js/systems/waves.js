@@ -153,11 +153,13 @@ G.WaveManager = class {
   startBoss() {
     this.state = 'boss';
     const bossCfg = G.CONFIG.bosses[this.index];
-    const pos = G.spawnPositionOutsideView(this.game);
+    // « spawnAt » : le boss apparaît à un endroit précis (ex. le roi se lève de son trône).
+    const pos = bossCfg.spawnAt || G.spawnPositionOutsideView(this.game);
+    if (bossCfg.spawnAt && bossCfg.spawnAt.prop) this.game.arena.showProp(bossCfg.spawnAt.prop, false);
     this.boss = this.game.spawnEnemy(bossCfg, pos.x, pos.y, false, null, true);
     this.boss.isBoss = true;
     if (bossCfg.phases) this.boss.brain = new G.BossBrain(this.boss, bossCfg, this.game);
-    this.game.showBanner('BOSS', bossCfg.name);
+    this.game.showBanner('BOSS', bossCfg.bannerSub || bossCfg.name); // bannerSub : consigne (ex. « brise les joyaux »)
   }
 
   onEnemyKilled(enemy) {

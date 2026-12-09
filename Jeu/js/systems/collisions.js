@@ -38,7 +38,7 @@ G.collisions = {
       const dy = e.y - pl.y;
       const minD = e.radius + pl.radius;
       const d2 = dx * dx + dy * dy;
-      if (d2 < minD * minD) {
+      if (d2 < minD * minD && e.damage > 0) {
         pl.takeDamage(e.damage, game, e);
         const d = Math.sqrt(d2) || 0.01;
         e.x = pl.x + (dx / d) * minD;
