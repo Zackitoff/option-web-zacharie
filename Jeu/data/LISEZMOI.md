@@ -29,6 +29,7 @@ Une entrée par arme. La clé (`sword`, `forceField`, `lightShot`, `bomb`, `orbi
 | `base` | Statistiques au niveau 1 |
 | `upgrades` | Ce que **chaque** niveau suivant **ajoute** (niveau 2, 3…). Niveau max = nombre d'upgrades + 1. `desc` est le texte de la carte. |
 | `minCooldown` | Temps de recharge minimum, quels que soient les bonus |
+| `fromLevel` | *(optionnel)* L'arme n'est proposée qu'à partir de ce niveau du jeu (ex. `2` : Runes sylvestres et Armure d'épines n'apparaissent qu'au niveau 2). Absent = dès le niveau 1. |
 
 Statistiques propres à chaque arme :
 - **Épée** : `damage`, `cooldown`, `range`, `arc` (degrés), `knockback`.

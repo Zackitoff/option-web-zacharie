@@ -12,6 +12,13 @@ G.registerWeapon = (id, WeaponClass) => {
   G.weaponTypes[id] = WeaponClass;
 };
 
+/* Arme programmée et proposée dans le niveau en cours ?
+   (« fromLevel » dans weapons.json : niveau à partir duquel elle apparaît.) */
+G.weaponAvailable = (id) => {
+  const wc = G.CONFIG.weapons[id];
+  return !!(G.weaponTypes[id] && wc && (wc.fromLevel || 1) <= G.levels.current);
+};
+
 G.Weapon = class {
   constructor(id, owner) {
     this.id = id;

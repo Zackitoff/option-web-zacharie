@@ -1,8 +1,8 @@
 /* ==========================================================================
    AMÉLIORATIONS (level-up)
    Construit les propositions selon la situation du joueur :
-   - nouvelle arme : seulement les armes non possédées ET déjà programmées
-     (G.weaponTypes), et tant qu'il reste de la place ;
+   - nouvelle arme : seulement les armes non possédées, programmées et
+     disponibles dans ce niveau (G.weaponAvailable), tant qu'il reste de la place ;
    - niveau d'arme : seulement les armes possédées qui ne sont pas au maximum ;
    - statistique : tant que son niveau max n'est pas atteint ;
    - soin : seulement si le joueur est blessé (plus probable sous 50 % de PV).
@@ -18,7 +18,7 @@ G.upgrades = {
       const wc = G.CONFIG.weapons[id];
       const owned = player.getWeapon(id);
       if (!owned) {
-        if (G.weaponTypes[id] && player.weapons.length < cfg.maxWeapons) {
+        if (G.weaponAvailable(id) && player.weapons.length < cfg.maxWeapons) {
           pool.push({ kind: 'unlock', id, weight: w.unlock, title: wc.name, desc: wc.description, color: wc.color, icon: wc.icon, tag: 'NOUVELLE ARME' });
         }
       } else if (!owned.isMaxed) {

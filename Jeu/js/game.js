@@ -222,7 +222,12 @@ G.Game = class {
     G.pixelText.apply($('end-title'), won ? ui.victoryTitle : ui.defeatTitle,
       { size: 20, scale: 3, spacing: 1, palette: won ? 'gold' : 'red' });
     const unlocked = won && this.justUnlocked && G.levels.list[this.justUnlocked - 1];
-    $('end-sub').textContent = unlocked ? `Niveau ${this.justUnlocked} débloqué : ${unlocked.name} !`
+    // Armes qui n'apparaissent qu'à partir du niveau débloqué.
+    const newWeapons = unlocked ? Object.values(G.CONFIG.weapons)
+      .filter((wc) => wc.fromLevel === this.justUnlocked).map((wc) => wc.name) : [];
+    $('end-sub').textContent = unlocked
+      ? `Niveau ${this.justUnlocked} débloqué : ${unlocked.name} !`
+        + (newWeapons.length ? ` Nouvelles armes : ${newWeapons.join(', ')}.` : '')
       : (won ? ui.victorySub : ui.defeatSub);
     $('end-time').textContent = G.Hud.formatTime(this.time);
     $('end-wave').textContent = `${this.waves.number} / ${this.waves.count}`;
@@ -521,7 +526,7 @@ G.Game = class {
     if (G.input.wasPressed(d.godModeKey)) this.player.god = !this.player.god;
     if (G.input.wasPressed(d.unlockKey)) {
       // Débloque la prochaine arme programmée que le joueur n'a pas encore.
-      const id = Object.keys(G.weaponTypes).find((k) => !this.player.getWeapon(k));
+      const id = Object.keys(G.weaponTypes).find((k) => G.weaponAvailable(k) && !this.player.getWeapon(k));
       if (id) this.player.addWeapon(id);
     }
   }
