@@ -18,7 +18,7 @@ Si un fichier contient une erreur, le jeu affiche le nom du fichier et l'erreur 
 
 ## `weapons.json` : les armes (et leurs cartes)
 
-Une entrée par arme. La clé (`sword`, `forceField`, `lightShot`, `bomb`, `orbitBlades`, `chainLightning`) est l'identifiant utilisé par le code.
+Une entrée par arme. La clé (`sword`, `forceField`, `lightShot`, `bomb`, `orbitBlades`, `chainLightning`, `starfall`, `runes`, `wisps`, `thorns`) est l'identifiant utilisé par le code.
 
 | Champ | Rôle |
 |---|---|
@@ -37,6 +37,12 @@ Statistiques propres à chaque arme :
 - **Bombes** : `damage`, `cooldown`, `count`, `radius`, `throwRange`, `flightTime`, `fuse`, `knockback`, plus `throwDelay` et `candidates`.
 - **Lames orbitales** : `damage`, `count` (nombre de lames), `radius` (rayon de l'orbite), `spin` (vitesse de rotation, en radians/s), `hitInterval` (délai avant de pouvoir retoucher le même ennemi), `knockback`, plus `bladeHitRadius` et `fx` (apparence).
 - **Éclair en chaîne** : `damage`, `cooldown`, `count` (éclairs par décharge), `chains` (nombre de rebonds), `falloff` (dégâts gardés à chaque rebond, 1 = 100 %), `range` (portée de la 1re cible), `jumpRange` (distance d'un rebond), `knockback`, plus `fx` (apparence).
+- **Pluie d'étoiles** : `damage`, `cooldown`, `count` (étoiles par salve), `radius` (zone d'impact), `targetRange`, `fallTime` (durée de la chute), `knockback`, `shards` (éclats projetés à l'impact, 0 = aucun), plus `maxStars`, `fallFromX` / `fallFromY` (d'où tombe l'étoile, en px).
+- **Runes sylvestres** : `damage`, `cooldown`, `count` (runes par cycle), `radius`, `duration` (avant l'explosion), `slow` (vitesse des ennemis dans la rune : 0.5 = moitié), `placeRange`, `knockback`, plus `maxRunes`. Un upgrade négatif sur `slow` ralentit **davantage**.
+- **Feux follets** : `damage`, `cooldown` (avant qu'un feu follet réapparaisse), `count`, `radius` (explosion), `speed`, `seekRange`, `knockback`, plus `orbitRadius`.
+- **Armure d'épines** : `damage` et `tickInterval` (blessure au contact), `reach` (portée des épines, en px), `burstDamage`, `radius` et `knockback` (riposte quand tu es touchée), `protection` (comme le champ de force).
+
+Avec 12 armes pour 6 emplacements (`maxWeapons` dans `cards.json`), il faut choisir : chaque partie est différente.
 
 Pour une **nouvelle arme**, il faut aussi un fichier de code dans `js/weapons/` (voir `js/weapons/weapon.js`).
 
@@ -138,7 +144,7 @@ Les autres champs sont des réglages généraux : `maxAlive`, `spawnMargin`, `fr
   - `pitch` : variation de hauteur au hasard (0.1 = ±10 %), pour que les sons répétés ne soient pas tous identiques ;
   - `minInterval` : délai minimum entre deux lectures (secondes) ;
   - `maxVoices` : nombre maximum de lectures en même temps.
-  - Clés utilisées par le jeu : `enemyDeath` (ennemi tué), `lightShot` (tir d'orbe), `forceFieldOn` (le champ de force apparaît), `orbitBladesAppear` (lames orbitales obtenues ou lame en plus), `bombExplode` (une bombe explose), `chainLightning` (salve d'éclairs).
+  - Clés utilisées par le jeu : `enemyDeath` (ennemi tué), `lightShot` (tir d'orbe), `forceFieldOn` (le champ de force apparaît), `orbitBladesAppear` (lames orbitales obtenues ou lame en plus), `bombExplode` (une bombe explose), `chainLightning` (salve d'éclairs), `starfall` (impact d'étoile), `runes` (une rune explose), `wisps` (un feu follet explose), `thorns` (riposte de l'armure d'épines). Les 4 derniers réutilisent des sons existants en attendant les leurs.
 
 Un morceau ou un bruitage absent est ignoré. Les navigateurs bloquent le son jusqu'à la première touche ou au premier clic : c'est normal que le menu soit muet tant qu'on n'a rien appuyé.
 
@@ -157,6 +163,7 @@ Si une image est absente, le jeu affiche une forme de couleur à la place et con
 
 Les sprites du dossier `assets/sprites/provisoires/` sont **provisoires**. Ils ont été générés par `tools/gen_provisoires.py` en attendant les vrais :
 - icônes Épée, Champ de force, Hâte, Envergure, Lames orbitales, Éclair en chaîne ;
+- icônes Pluie d'étoiles, Runes sylvestres, Feux follets, Armure d'épines, dessinées pixel par pixel dans `tools/gen_armes.py` ;
 - ennemis Résistant (golem) et Tireur (mage) ;
 - les 3 boss ;
 - tout le niveau 2 (`n2_…` : Champignon, Spore, Souche moisie, Vesse cracheuse, Amanite, Vesse géante, Reine Mycélium), dessinés pixel par pixel dans `tools/gen_niveau2.py` (une lettre = une couleur).

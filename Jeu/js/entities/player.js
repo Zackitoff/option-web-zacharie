@@ -43,7 +43,7 @@ G.Player = class {
   /* ---------- Dégâts ---------- */
 
   /* Renvoie true si le coup a été encaissé (false pendant l'invincibilité). */
-  takeDamage(amount, game) {
+  takeDamage(amount, game, source = null) {
     if (this.invuln > 0 || this.god || this.hp <= 0) return false;
     // Réduction en % fournie par les armes (ex. champ de force actif), plafonnée à 80 %.
     let reduction = 0;
@@ -54,6 +54,7 @@ G.Player = class {
     game.effects.damageNumber(this.x, this.y - 24, dmg, this.cfg.hitColor);
     const cam = G.CONFIG.camera;
     game.camera.shake(cam.hitShake, cam.hitShakeTime);
+    for (const w of this.weapons) if (w.onPlayerHit) w.onPlayerHit(source, dmg, game);
     if (this.hp <= 0) game.onPlayerDeath();
     return true;
   }

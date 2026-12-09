@@ -103,6 +103,8 @@ G.Enemy = class {
     this.moveY = 0;
     this.facing = 1;
     this.flash = 0;
+    this.slowTime = 0;  // ralentissement (runes sylvestres)
+    this.slowFactor = 1;
     this.animTime = Math.random() * 10; // décale les sautillements entre ennemis
     this.alive = true;
 
@@ -125,6 +127,12 @@ G.Enemy = class {
     const sp = this.type.sprite;
     if (sp && G.assets.get(sp.key)) return sp.anchorY;
     return Math.floor(this.size / 2);
+  }
+
+  /* Ralentit l'ennemi (vitesse × factor) pendant « time » secondes ; le plus fort ralentissement l'emporte. */
+  slowDown(factor, time) {
+    if (this.slowTime <= 0 || factor < this.slowFactor) this.slowFactor = factor;
+    this.slowTime = Math.max(this.slowTime, time);
   }
 
   takeDamage(amount, kx, ky, game) {
@@ -150,6 +158,13 @@ G.Enemy = class {
     this.prevY = this.y;
 
     this.behavior(this, dt, game);
+    if (this.slowTime > 0) {
+      this.slowTime -= dt;
+      this.moveX *= this.slowFactor;
+      this.moveY *= this.slowFactor;
+    } else {
+      this.slowFactor = 1;
+    }
     this.x += (this.moveX + this.vx) * dt;
     this.y += (this.moveY + this.vy) * dt;
 

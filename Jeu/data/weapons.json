@@ -338,5 +338,208 @@
         "desc": "Tempête : +2 rebonds, plus rapide"
       }
     ]
+  },
+  "starfall": {
+    "name": "Pluie d’étoiles",
+    "description": "Des étoiles filantes tombent du ciel sur les ennemis.",
+    "icon": "icon_starfall",
+    "color": "#fbf236",
+    "base": {
+      "damage": 18,
+      "cooldown": 2.2,
+      "count": 2,
+      "radius": 18,
+      "targetRange": 150,
+      "fallTime": 0.6,
+      "knockback": 40,
+      "shards": 0
+    },
+    "maxStars": 24,
+    "fallFromX": -40,
+    "fallFromY": -120,
+    "minCooldown": 0.5,
+    "upgrades": [
+      {
+        "count": 1,
+        "desc": "+1 étoile"
+      },
+      {
+        "damage": 8,
+        "desc": "+8 dégâts"
+      },
+      {
+        "radius": 5,
+        "desc": "Impacts plus grands"
+      },
+      {
+        "cooldown": -0.4,
+        "desc": "Tombent plus souvent"
+      },
+      {
+        "count": 2,
+        "desc": "+2 étoiles"
+      },
+      {
+        "damage": 10,
+        "radius": 4,
+        "desc": "+10 dégâts, impacts plus grands"
+      },
+      {
+        "count": 1,
+        "shards": 6,
+        "desc": "Les étoiles éclatent en éclats"
+      }
+    ]
+  },
+  "runes": {
+    "name": "Runes sylvestres",
+    "description": "Des cercles de runes ralentissent les ennemis, puis explosent.",
+    "icon": "icon_runes",
+    "color": "#99e550",
+    "base": {
+      "damage": 20,
+      "cooldown": 3.2,
+      "count": 1,
+      "radius": 26,
+      "duration": 1.6,
+      "slow": 0.5,
+      "placeRange": 130,
+      "knockback": 60
+    },
+    "maxRunes": 8,
+    "minCooldown": 0.8,
+    "upgrades": [
+      {
+        "radius": 5,
+        "desc": "Runes plus grandes"
+      },
+      {
+        "damage": 10,
+        "desc": "+10 dégâts"
+      },
+      {
+        "count": 1,
+        "desc": "+1 rune"
+      },
+      {
+        "slow": -0.15,
+        "desc": "Ralentit davantage"
+      },
+      {
+        "cooldown": -0.6,
+        "desc": "Runes plus fréquentes"
+      },
+      {
+        "count": 1,
+        "damage": 8,
+        "desc": "+1 rune, +8 dégâts"
+      },
+      {
+        "radius": 6,
+        "slow": -0.1,
+        "damage": 12,
+        "desc": "Cercle ancien : plus grand et plus fort"
+      }
+    ]
+  },
+  "wisps": {
+    "name": "Feux follets",
+    "description": "Des esprits lumineux foncent sur les ennemis et explosent.",
+    "icon": "icon_wisps",
+    "color": "#5fcde4",
+    "base": {
+      "damage": 14,
+      "cooldown": 1.6,
+      "count": 2,
+      "radius": 14,
+      "speed": 170,
+      "seekRange": 120,
+      "knockback": 50
+    },
+    "orbitRadius": 16,
+    "minCooldown": 0.4,
+    "upgrades": [
+      {
+        "count": 1,
+        "desc": "+1 feu follet"
+      },
+      {
+        "damage": 6,
+        "desc": "+6 dégâts"
+      },
+      {
+        "cooldown": -0.4,
+        "desc": "Réapparaissent plus vite"
+      },
+      {
+        "count": 1,
+        "desc": "+1 feu follet"
+      },
+      {
+        "radius": 5,
+        "damage": 4,
+        "desc": "Explosions plus grandes"
+      },
+      {
+        "speed": 60,
+        "seekRange": 30,
+        "desc": "Plus rapides, vont plus loin"
+      },
+      {
+        "count": 2,
+        "damage": 6,
+        "desc": "Nuée de feux follets"
+      }
+    ]
+  },
+  "thorns": {
+    "name": "Armure d’épines",
+    "description": "Des ronces te protègent et blessent ceux qui te touchent.",
+    "icon": "icon_thorns",
+    "color": "#d95763",
+    "base": {
+      "damage": 4,
+      "tickInterval": 0.5,
+      "reach": 6,
+      "burstDamage": 20,
+      "radius": 34,
+      "knockback": 120,
+      "protection": 0.05
+    },
+    "minCooldown": 0.1,
+    "upgrades": [
+      {
+        "burstDamage": 10,
+        "desc": "Riposte plus forte"
+      },
+      {
+        "damage": 3,
+        "desc": "+3 dégâts au contact"
+      },
+      {
+        "protection": 0.05,
+        "desc": "+5 % de protection"
+      },
+      {
+        "radius": 8,
+        "desc": "Riposte plus large"
+      },
+      {
+        "tickInterval": -0.15,
+        "reach": 4,
+        "desc": "Épines plus longues et rapides"
+      },
+      {
+        "burstDamage": 15,
+        "protection": 0.05,
+        "desc": "+15 riposte, +5 % de protection"
+      },
+      {
+        "burstDamage": 20,
+        "radius": 10,
+        "damage": 4,
+        "desc": "Roncier royal"
+      }
+    ]
   }
 }

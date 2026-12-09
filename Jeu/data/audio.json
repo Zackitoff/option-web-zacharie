@@ -65,6 +65,34 @@
       "pitch": 0.08,
       "minInterval": 0.1,
       "maxVoices": 2
+    },
+    "starfall": {
+      "file": "assets/sounds/zap.mp3",
+      "volume": 0.25,
+      "pitch": 0.2,
+      "minInterval": 0.08,
+      "maxVoices": 3
+    },
+    "runes": {
+      "file": "assets/sounds/champdeforcequiapparait.mp3",
+      "volume": 0.3,
+      "pitch": 0.15,
+      "minInterval": 0.15,
+      "maxVoices": 2
+    },
+    "wisps": {
+      "file": "assets/sounds/lightshot.mp3",
+      "volume": 0.35,
+      "pitch": 0.2,
+      "minInterval": 0.06,
+      "maxVoices": 3
+    },
+    "thorns": {
+      "file": "assets/sounds/lameorbitalapparait.mp3",
+      "volume": 0.35,
+      "pitch": 0.1,
+      "minInterval": 0.2,
+      "maxVoices": 1
     }
   }
 }
