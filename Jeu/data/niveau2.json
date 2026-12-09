@@ -40,7 +40,7 @@
         "shape": "circle", "size": 11, "color": "#76428a"
       },
       "spore": {
-        "name": "Spore", "behavior": "chase", "hp": 10, "speed": 86, "damage": 6, "radius": 5, "xp": 1,
+        "name": "Spore", "behavior": "chase", "hp": 10, "speed": 76, "damage": 6, "radius": 5, "xp": 1,
         "knockbackResist": 0,
         "sprite": { "key": "n2_spore", "anchorX": 8, "anchorY": 9, "feetY": 14, "nativeFacing": 1, "bobPixels": 1, "bobPeriod": 0.14 },
         "shape": "circle", "size": 8, "color": "#d77bba"
