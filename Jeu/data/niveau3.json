@@ -287,27 +287,40 @@
       {
         "title": "Le sanctuaire",
         "duration": 20,
-        "maxAlive": 10,
+        "maxAlive": 26,
         "scale": {
-          "hp": 2.2,
+          "hp": 3.2,
           "damage": 1.4,
           "speed": 1.0
         },
         "segments": [
           {
             "from": 0,
-            "interval": 2.0,
+            "interval": 1.4,
             "batch": 1,
             "weights": {
               "basic": 3,
               "tank": 1,
               "ranged": 1
             }
+          },
+          {
+            "from": 10,
+            "interval": 1.1,
+            "batch": 2,
+            "eliteChance": 0.08,
+            "weights": {
+              "basic": 3,
+              "fast": 2,
+              "tank": 1,
+              "ranged": 2
+            }
           }
         ],
         "events": []
       }
-    ]
+    ],
+    "bossPhaseSpawnMultiplier": 1
   },
   "bosses": [
     {
@@ -363,6 +376,11 @@
               "type": "ring",
               "count": 12,
               "gap": 3
+            },
+            {
+              "type": "summon",
+              "enemy": "fast",
+              "count": 4
             }
           ]
         },
@@ -399,6 +417,11 @@
             {
               "type": "slam",
               "count": 3
+            },
+            {
+              "type": "summon",
+              "enemy": "tank",
+              "count": 2
             }
           ]
         },
@@ -421,10 +444,10 @@
               ],
               [
                 200,
-                335
+                305
               ]
             ],
-            "radius": 12,
+            "radius": 15,
             "chargeTime": 1.4,
             "breakTime": 5,
             "cooldown": 9,

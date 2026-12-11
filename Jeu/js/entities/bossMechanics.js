@@ -41,6 +41,30 @@ G.drawBossShield = (ctx, boss, color, t) => {
   ctx.globalAlpha = 1;
 };
 
+/* Petite flèche verte (contour sombre) dont la pointe est en (x, y), orientée selon l'angle a. */
+G.drawPixelArrow = function (ctx, x, y, a) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(a);
+  const shape = (grow) => {
+    ctx.beginPath();
+    ctx.moveTo(0 + grow, 0);
+    ctx.lineTo(-6 - grow, -5 - grow);
+    ctx.lineTo(-6 - grow, -2 - grow);
+    ctx.lineTo(-11 - grow, -2 - grow);
+    ctx.lineTo(-11 - grow, 2 + grow);
+    ctx.lineTo(-6 - grow, 2 + grow);
+    ctx.lineTo(-6 - grow, 5 + grow);
+    ctx.closePath();
+    ctx.fill();
+  };
+  ctx.fillStyle = '#1a2a10';
+  shape(1);
+  ctx.fillStyle = '#6abe30';
+  shape(0);
+  ctx.restore();
+};
+
 G.bossMechanics = {
   /* ---------- Phase 1 : les joyaux de la couronne ---------- */
   jewels(brain, o, game) {
@@ -196,10 +220,14 @@ G.bossMechanics = {
             ctx.fillRect(x - i, y + 4 - i, 1, 1);
             ctx.fillRect(x + i, y + 4 - i, 1, 1);
           }
-          // Jauge de charge : le cadre se remplit en blanc.
+          // Charge : la dalle se remplit de lumière, de bas en haut.
           if (s.charge > 0) {
-            ctx.fillStyle = '#ffffff';
-            ctx.fillRect(x - r, y + Math.round(r * 0.6) + 2, Math.round((r * 2 + 1) * s.charge), 1);
+            const hh = Math.round(r * 1.2) - 1;
+            const fh = Math.round(hh * s.charge);
+            ctx.globalAlpha = 0.75;
+            ctx.fillStyle = s.charge > 0.85 ? '#cbf6ff' : '#5fcde4';
+            ctx.fillRect(x - r + 1, y + Math.round(r * 0.6) - fh, r * 2 - 1, fh);
+            ctx.globalAlpha = 1;
           }
         }
       },
@@ -222,6 +250,61 @@ G.bossMechanics = {
           ctx.globalAlpha = 1;
         }
         if (open <= 0) G.drawBossShield(ctx, boss, '#d77bba', t);
+        // Charge en cours : anneau de lumière autour de la dalle qui se remplit
+        // (dessiné par-dessus la princesse, pour rester visible quand elle est dessus).
+        for (const s of slabs) {
+          if (s.charge <= 0 || s.cooldown > 0) continue;
+          // Colonne de lumière qui monte de la dalle et s'intensifie.
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = 0.08 + 0.22 * s.charge;
+          ctx.fillStyle = '#5fcde4';
+          ctx.fillRect(Math.round(s.x) - o.radius + 2, Math.round(s.y) - 44, o.radius * 2 - 3, 44);
+          ctx.globalAlpha = 0.12 + 0.3 * s.charge;
+          ctx.fillStyle = '#cbf6ff';
+          ctx.fillRect(Math.round(s.x) - 3, Math.round(s.y) - 44, 7, 44);
+          ctx.globalCompositeOperation = 'source-over';
+          // Anneau : piste sombre complète, puis la partie chargée en lumière.
+          const n = 40;
+          const rx = o.radius + 9;
+          const ry = Math.round(rx * 0.6);
+          for (let pass = 0; pass < 2; pass++) {
+            for (let i = 0; i < n; i++) {
+              const lit = i / n < s.charge;
+              if (pass === 1 && !lit) continue;
+              const a = -Math.PI / 2 + (i / n) * Math.PI * 2;
+              const px = Math.round(s.x + Math.cos(a) * rx);
+              const py = Math.round(s.y + Math.sin(a) * ry);
+              if (pass === 0) {
+                ctx.fillStyle = '#1a120b';
+                ctx.fillRect(px - 2, py - 2, 4, 4);
+              } else {
+                ctx.fillStyle = s.charge > 0.85 ? '#ffffff' : (i % 2 ? '#5fcde4' : '#cbf6ff');
+                ctx.fillRect(px - 1, py - 1, 3, 3);
+              }
+            }
+          }
+          ctx.globalAlpha = 1;
+          // Étincelles qui montent de la dalle.
+          if (Math.random() < s.charge * 0.5) game.effects.burst(s.x + (Math.random() * 2 - 1) * o.radius, s.y - 2, '#5fcde4', 1);
+        }
+        if (open > 0) return;
+        // Bouclier levé : flèches vertes au-dessus des dalles prêtes, et une flèche
+        // près de la princesse vers la dalle prête la plus proche.
+        const p = game.player;
+        let best = null;
+        let bestD = Infinity;
+        for (const s of slabs) {
+          if (s.cooldown > 0) continue;
+          const bob = Math.round(Math.sin(t * 6) * 2);
+          if (s.charge <= 0) G.drawPixelArrow(ctx, Math.round(s.x), Math.round(s.y) - o.radius - 8 + bob, Math.PI / 2);
+          const d = Math.hypot(s.x - p.x, s.y - p.y);
+          if (d < bestD) { bestD = d; best = s; }
+        }
+        if (best && bestD > o.radius + 4) {
+          const a = Math.atan2(best.y - p.y, best.x - p.x);
+          const k = 26 + Math.sin(t * 6) * 2;
+          G.drawPixelArrow(ctx, Math.round(p.x + Math.cos(a) * k), Math.round(p.y - 10 + Math.sin(a) * k), a);
+        }
       },
     };
   },

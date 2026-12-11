@@ -28,8 +28,14 @@ G.levels = {
     return this.list.length;
   },
 
-  /* Plus haut niveau débloqué (1 au début). */
+  /* En local (localhost, 127.0.0.1) : tous les niveaux sont ouverts, pour tester. */
+  get devMode() {
+    return ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
+  },
+
+  /* Plus haut niveau débloqué (1 au début ; tous en local). */
   get unlocked() {
+    if (this.devMode) return this.count;
     const n = Number(localStorage.getItem('levelUnlocked')) || 1;
     return Math.max(1, Math.min(this.count, n));
   },
