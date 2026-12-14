@@ -100,17 +100,17 @@
     "victorySub": "Les flammes sont éteintes. La reine a sauvé sa forêt."
   },
   "hardcore": {
-    "burnPerSecond": 1.5,
-    "burnPerWave": 0.5,
-    "healPerKill": 2,
-    "healElite": 8,
-    "healBoss": 40,
-    "zoneEvery": 5,
-    "zoneEveryMin": 2.2,
-    "zoneCount": 2,
-    "zoneRadius": 18,
+    "burnPerSecond": 2.5,
+    "burnPerWave": 1,
+    "healPerKill": 1,
+    "healElite": 5,
+    "healBoss": 25,
+    "zoneEvery": 3.5,
+    "zoneEveryMin": 1.4,
+    "zoneCount": 3,
+    "zoneRadius": 20,
     "zoneWarn": 1.3,
-    "zoneDamage": 14,
+    "zoneDamage": 24,
     "zoneSpread": 60,
     "noPotions": true,
     "noHealing": true
@@ -409,7 +409,7 @@
             "spacing": 8,
             "life": 4.5,
             "radius": 8,
-            "damage": 10,
+            "damage": 18,
             "minSpeed": 140
           },
           "tutorial": {
@@ -450,7 +450,7 @@
             "enemy": "cendreux",
             "count": 5,
             "every": 7,
-            "heal": 120,
+            "heal": 160,
             "spawnDist": 150
           },
           "tutorial": {
@@ -485,7 +485,7 @@
             "spacing": 8,
             "life": 5.5,
             "radius": 8,
-            "damage": 10,
+            "damage": 18,
             "minSpeed": 140,
             "zoneMult": 0.45
           },
@@ -579,7 +579,7 @@
         "radius": 6,
         "xp": 3,
         "knockbackResist": 0.5,
-        "healOnKill": 10,
+        "healOnKill": 6,
         "sprite": {
           "key": "n4_cendreux",
           "anchorX": 8,
