@@ -487,7 +487,12 @@
               "enemy": "fast",
               "count": 4
             }
-          ]
+          ],
+          "tutorial": {
+            "title": "LA COURONNE",
+            "anim": "jewels",
+            "text": "Le roi est protégé tant que sa couronne a des joyaux. Reste près de lui : tes armes visent toutes seules les 4 joyaux qui tournent autour de sa tête. Brise-les tous, puis frappe le roi."
+          }
         },
         {
           "name": "Le Sceptre : attire-le contre une colonne",
@@ -528,7 +533,12 @@
               "enemy": "tank",
               "count": 2
             }
-          ]
+          ],
+          "tutorial": {
+            "title": "LE SCEPTRE",
+            "anim": "pillars",
+            "text": "Le roi est de nouveau protégé. Quand il vise (ligne rouge), place une colonne entre vous deux. S'il la percute en chargeant, il est étourdi quelques secondes : c'est le moment de frapper !"
+          }
         },
         {
           "name": "Le Pacte : tiens-toi sur les dalles de lumière",
@@ -578,7 +588,12 @@
               "enemy": "fast",
               "count": 4
             }
-          ]
+          ],
+          "tutorial": {
+            "title": "LE PACTE",
+            "anim": "pact",
+            "text": "Un bouclier d'ombre protège le roi. Suis les flèches vertes et reste sur une dalle de lumière jusqu'à ce qu'elle soit pleine : son rayon brise le bouclier quelques secondes."
+          }
         }
       ],
       "bannerSub": "Le Roi : brise les 4 joyaux de sa couronne"

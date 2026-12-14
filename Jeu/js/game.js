@@ -15,6 +15,7 @@ G.Game = class {
     this.potions = new G.PotionSystem();
     this.levelUpScreen = new G.LevelUpScreen();
     this.altarScreen = new G.AltarScreen();
+    this.bossTutorial = new G.BossTutorial();
 
     this.enemies = [];
     this.enemyPool = [];
@@ -135,6 +136,8 @@ G.Game = class {
     this.potions.clear();
     this.levelUpScreen.hide();
     this.altarScreen.hide();
+    this.bossTutorial.hide();
+    this.pendingTutorial = null;
     document.getElementById('finale').hidden = true;
     this.zoomAnim = null;
     this.camera.shakeTime = 0; // nouvelle partie : plus aucun tremblement
@@ -333,6 +336,21 @@ G.Game = class {
     this.potions.onEnemyKilled(enemy, this);
   }
 
+  /* Explication d'une phase de boss (js/ui/bossTutorial.js) : demandée par le boss,
+     ouverte à la fin de la mise à jour (pour ne pas croiser l'écran de niveau). */
+  queueTutorial(def) {
+    this.pendingTutorial = def;
+  }
+
+  openTutorial() {
+    const def = this.pendingTutorial;
+    this.pendingTutorial = null;
+    this.state = 'tutorial';
+    this.bossTutorial.show(def, () => {
+      this.state = 'playing';
+    });
+  }
+
   /* Ouvre l'écran de choix ; s'enchaîne s'il y a plusieurs niveaux gagnés d'un coup. */
   openLevelUp() {
     const p = this.player;
@@ -450,7 +468,7 @@ G.Game = class {
     // M : KeyM en QWERTY, Semicolon en AZERTY (les touches sont lues par position).
     if (G.CONFIG.audio.muteKeys.some((k) => G.input.wasPressed(k))) this.toggleMusic();
     G.audio.setMusic(this.musicKey());
-    G.audio.setDuck(this.state === 'paused' || this.state === 'levelup');
+    G.audio.setDuck(this.state === 'paused' || this.state === 'levelup' || this.state === 'tutorial');
     G.audio.update(dt);
     this.ambience.update(dt); // l'ambiance continue même sur l'écran de défaite / victoire
 
@@ -468,6 +486,10 @@ G.Game = class {
         G.input.endUpdate();
         return;
       }
+      case 'tutorial':
+        this.bossTutorial.update(dt, G.input);
+        G.input.endUpdate();
+        return;
       case 'altar':
         this.altarScreen.update(dt, G.input);
         G.input.endUpdate();
@@ -534,7 +556,8 @@ G.Game = class {
     this.camera.update(dt);
     this.updateZoom(dt);
     this.cleanupEnemies();
-    if (this.state === 'playing' && this.player.pendingLevelUps > 0) this.openLevelUp();
+    if (this.state === 'playing' && this.pendingTutorial) this.openTutorial();
+    else if (this.state === 'playing' && this.player.pendingLevelUps > 0) this.openLevelUp();
     G.input.endUpdate();
   }
 

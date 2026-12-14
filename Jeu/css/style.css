@@ -329,6 +329,70 @@ html, body {
   to { opacity: 1; transform: none; }
 }
 
+/* ---------- Explication d'une phase de boss (niveau 3) ---------- */
+#tuto {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 10px;
+  box-sizing: border-box;
+  background: rgba(18, 14, 26, 0.9);
+  font-family: 'Chiffres', Georgia, 'Times New Roman', serif;
+  z-index: 10;
+}
+
+#tuto[hidden] {
+  display: none;
+}
+
+/* L'animation est agrandie sans flou : 3× (2× sur petit écran). */
+#tuto-anim {
+  width: 480px;
+  height: 288px;
+  image-rendering: pixelated;
+  border: 6px solid #3a3054;
+  outline: 3px solid #ffe28a;
+  box-shadow: 0 0 0 9px #120e1a;
+}
+
+#tuto-text {
+  max-width: 560px;
+  font: italic 18px/1.35 'Chiffres', Georgia, serif;
+  color: #e8dfff;
+  text-shadow: 2px 2px 0 #120e1a;
+  text-align: center;
+}
+
+#tuto-go {
+  min-width: 200px;
+}
+
+@media (max-width: 520px), (max-height: 560px) {
+  #tuto {
+    gap: 6px;
+  }
+
+  #tuto-anim {
+    width: 320px;
+    height: 192px;
+  }
+
+  #tuto-text {
+    font-size: 15px;
+  }
+}
+
+@media (max-height: 400px) {
+  #tuto-anim {
+    width: 240px;
+    height: 144px;
+  }
+}
+
 /* ---------- Autel des offrandes (niveau 3) ---------- */
 #altar {
   position: fixed;

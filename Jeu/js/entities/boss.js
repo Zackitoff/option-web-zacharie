@@ -40,6 +40,7 @@ G.BossBrain = class {
     this.mechanic = null;
     const m = this.phase.mechanic;
     if (m && G.bossMechanics[m.type]) this.mechanic = G.bossMechanics[m.type](this, m, game);
+    if (this.phase.tutorial) game.queueTutorial(this.phase.tutorial); // écran d'explication
   }
 
   /* Appelé par l'attaque « charge » (option obstacles) quand le boss percute une colonne. */

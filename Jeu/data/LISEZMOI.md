@@ -231,6 +231,7 @@ Il se débloque en battant la Reine Mycélium. Même principe que `niveau2.json`
   - `pillars` : protégé, sauf pendant `stunTime` secondes après avoir percuté une colonne en chargeant (il faut `"obstacles": true` sur ses attaques `charge`) ;
   - `pact` : bouclier ; rester `chargeTime` secondes sur une des `slabs` (`[x, y]`, rayon `radius`) le brise pendant `breakTime` secondes ; la dalle se recharge en `cooldown` secondes ;
   - `brokenText` / `stunText` / `breakText` (+ `…Sub`) : la bannière affichée à ce moment.
+- dans chaque phase, un **`tutorial`** (facultatif) : au début de la phase, le jeu se met en pause et affiche un écran d'explication. `title`, `text` (la consigne), `anim` (la petite animation : `jewels`, `pillars` ou `pact`, dessinées dans `js/ui/bossTutorial.js`), `button` (par défaut « COMPRIS »).
 
 **Les cinématiques** (`story.intro`, `story.ending`) mélangent répliques et actions de mise en scène (`{ "do": … }`) : `fade`, `focus`, `player`, `walk`, `door`, `vanish`, `prop`, `wait`, `shake`, `sound`. Détail en tête de `js/ui/cutscene.js`.
 
