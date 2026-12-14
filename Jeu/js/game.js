@@ -151,6 +151,7 @@ G.Game = class {
     this.endTimer = 0;
     this.waves = new G.WaveManager(this);
     G.hardcore.reset(); // mode ultra (niveau 4)
+    G.frenzy.reset();   // transe de la dernière vague (niveau 4)
   }
 
   /* ---------- Écrans ---------- */
@@ -554,6 +555,7 @@ G.Game = class {
       this.orbs.update(dt, this);
       this.potions.update(dt, this);
       G.hardcore.update(dt, this); // brûlure et zones de feu (niveau 4)
+      G.frenzy.update(dt, this);   // effets au rythme de la musique (niveau 4)
     }
     this.effects.update(dt);
     this.camera.update(dt);
@@ -579,6 +581,9 @@ G.Game = class {
     if (this.state === 'dead') {
       if (!G.audio.ended('defeat')) return 'defeat';
       return this.endScreen.isOpen ? 'menu' : null;
+    }
+    if (G.frenzy.musicKey(this) && !(w.state === 'intro' && w.index > 0 && !G.audio.ended('waveClear'))) {
+      return G.frenzy.musicKey(this); // niveau 4 : la hard techno de la dernière vague, boss compris
     }
     if (w.state === 'boss') return 'boss';
     // Vague réussie : le jingle pendant la pause et le titre de la vague suivante.
@@ -699,6 +704,7 @@ G.Game = class {
     if (this.debug && G.CONFIG.debug.showHitboxes) this.drawHitboxes(alpha);
     ctx.restore();
     this.ambience.drawOverlay(ctx, cam); // rayons de soleil, voile (si le niveau en a)
+    if (!frozen) G.frenzy.draw(ctx, this); // transe du niveau 4 (flashs, glitch, flammes)
     if (this.cutscene && this.cutscene.black > 0) { // fondu au noir d'une cinématique
       ctx.globalAlpha = this.cutscene.black;
       ctx.fillStyle = '#000000';

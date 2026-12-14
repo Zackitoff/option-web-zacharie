@@ -70,19 +70,26 @@ G.hardcore = {
       if (this.zoneTimer <= 0) {
         const t = Math.min(1, game.time / 240); // de plus en plus souvent
         this.zoneTimer = (c.zoneEvery + (c.zoneEveryMin - c.zoneEvery) * t) * (this.zoneMult || 1);
-        for (let i = 0; i < c.zoneCount; i++) {
-          const a = Math.random() * Math.PI * 2;
-          const d = i === 0 ? 0 : c.zoneSpread * (0.5 + Math.random() * 0.5);
-          game.hazards.spawn({
-            kind: 'circle',
-            x: p.x + Math.cos(a) * d,
-            y: p.y + Math.sin(a) * d,
-            r: c.zoneRadius,
-            warn: c.zoneWarn,
-            damage: c.zoneDamage,
-          });
-        }
+        this.spawnZones(game, c.zoneCount);
       }
+    }
+  },
+
+  /* Cercles de feu : un sur la princesse, les autres autour. */
+  spawnZones(game, count) {
+    const c = this.cfg;
+    const p = game.player;
+    for (let i = 0; i < count; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const d = i === 0 ? 0 : c.zoneSpread * (0.5 + Math.random() * 0.5);
+      game.hazards.spawn({
+        kind: 'circle',
+        x: p.x + Math.cos(a) * d,
+        y: p.y + Math.sin(a) * d,
+        r: c.zoneRadius,
+        warn: c.zoneWarn,
+        damage: c.zoneDamage,
+      });
     }
   },
 

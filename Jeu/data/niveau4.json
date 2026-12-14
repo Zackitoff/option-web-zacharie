@@ -113,7 +113,37 @@
     "zoneDamage": 24,
     "zoneSpread": 60,
     "noPotions": true,
-    "noHealing": true
+    "noHealing": true,
+    "frenzy": {
+      "wave": 3,
+      "music": "n4_brasier",
+      "bpm": 139.958,
+      "offset": 6.9002,
+      "drops": [
+        [
+          6.9,
+          34.34
+        ],
+        [
+          46.36,
+          61.77
+        ],
+        [
+          73.35,
+          89.21
+        ]
+      ],
+      "flash": 0.16,
+      "dropRing": 20,
+      "dropEnemy": "fast",
+      "zonesEveryBars": 2,
+      "zoneCount": 2,
+      "dropTitles": [
+        "TOUT BRÛLE !",
+        "ÇA S'EMBALLE !",
+        "PLUS DE RÉPIT !"
+      ]
+    }
   },
   "waves": {
     "bossPhaseSpawnMultiplier": 0.45,

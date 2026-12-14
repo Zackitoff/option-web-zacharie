@@ -252,3 +252,5 @@ Il se débloque en finissant le niveau 3. C'est la carte du niveau 1, en feu : l
 - `imps` : `count` cendreux (`enemy`) toutes les `every` secondes, à `spawnDist` du boss ; s'ils l'atteignent, ils le soignent de `heal` PV.
 Les écrans d'explication utilisent les animations `trail`, `imps` et `blaze`.
 
+**`hardcore.frenzy`** (la transe de la dernière vague, code dans `js/systems/frenzy.js`) : pendant la vague `wave` (son boss compris), la musique `music` (clé de `audio.json`) remplace celles de la vague et du boss, et l'écran vit à son rythme : flashs doux, bords rouges et flammes qui pompent sur chaque temps, coupures « glitch », zones de feu en plus toutes les `zonesEveryBars` mesures, et un cercle de `dropRing` ennemis (`dropEnemy`) au début de chaque drop avec un titre (`dropTitles`). `bpm`, `offset` (premier temps, en s) et `drops` ([début, fin] en s) ont été mesurés sur le morceau : à refaire si on change de musique. `flash` reste bas (pas de stroboscope).
+
