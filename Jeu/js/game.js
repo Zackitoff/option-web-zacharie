@@ -26,6 +26,11 @@ G.Game = class {
 
     this.debug = G.CONFIG.debug.enabledAtStart;
     this.debugEl = document.getElementById('debug');
+    this.debugMaxBtn = document.getElementById('debug-max');
+    this.debugMaxBtn.addEventListener('click', (e) => {
+      e.currentTarget.blur(); // Espace / Entrée ne doivent pas le recliquer en jouant
+      this.debugMaxAll();
+    });
     this.bannerEl = document.getElementById('banner');
     this.hud = new G.Hud();
     this.endTimer = 0; // délai avant l'écran de fin (on voit d'abord le coup final)
@@ -357,9 +362,16 @@ G.Game = class {
   /* Ouvre l'écran de choix ; s'enchaîne s'il y a plusieurs niveaux gagnés d'un coup. */
   openLevelUp() {
     const p = this.player;
+    const choices = G.upgrades.buildChoices(p);
+    // Plus rien à améliorer (et pas de carte Soin, ex. mode ultra) : pas d'écran
+    // vide qui bloquerait la partie, on passe simplement ces niveaux.
+    if (!choices.length) {
+      p.pendingLevelUps = 0;
+      return;
+    }
     this.state = 'levelup';
     const shownLevel = p.level - p.pendingLevelUps + 1;
-    this.levelUpScreen.show(shownLevel, G.upgrades.buildChoices(p), (choice) => {
+    this.levelUpScreen.show(shownLevel, choices, (choice) => {
       G.upgrades.apply(p, choice);
       p.pendingLevelUps--;
       this.state = 'playing';
@@ -627,13 +639,20 @@ G.Game = class {
       for (let i = 0; i < 50; i++) this.waves.spawnRandom();
     }
     if (G.input.wasPressed(d.skipKey)) this.waves.skip();
-    if (G.input.wasPressed(d.levelKey)) this.player.gainXp(this.player.xpToNext - this.player.xp);
     if (G.input.wasPressed(d.godModeKey)) this.player.god = !this.player.god;
-    if (G.input.wasPressed(d.unlockKey)) {
-      // Débloque la prochaine arme programmée que le joueur n'a pas encore.
-      const id = Object.keys(G.weaponTypes).find((k) => G.weaponAvailable(k) && !this.player.getWeapon(k));
-      if (id) this.player.addWeapon(id);
+    if (G.input.wasPressed(d.maxKey)) this.debugMaxAll();
+  }
+
+  /* Debug : toutes les armes possibles et toutes les améliorations au maximum. */
+  debugMaxAll() {
+    const p = this.player;
+    for (let n = 0; n < 1000; n++) {
+      const c = G.upgrades.buildChoices(p).filter((x) => x.kind !== 'heal');
+      if (!c.length) break;
+      for (const x of c) G.upgrades.apply(p, x);
     }
+    p.hp = p.maxHp;
+    this.effects.damageNumber(p.x, p.y - 30, 'MAX', '#fbf236');
   }
 
   /* Dézoom progressif : calcule la vue voulue et change de cran si besoin. */
@@ -779,6 +798,7 @@ G.Game = class {
 
   updateDebug() {
     this.debugEl.hidden = !this.debug;
+    this.debugMaxBtn.hidden = !this.debug || this.state === 'menu';
     if (!this.debug) return;
     const now = performance.now();
     if (now - this.debugTimer < 250) return; // pas besoin de réécrire le texte à chaque image
@@ -793,6 +813,6 @@ G.Game = class {
       pl.weapons.map((w) => `${w.cfg.name} niv. ${w.level}/${w.maxLevel}  dégâts ${w.damage}  recharge ${w.cooldown.toFixed(2)}s  portée ${Math.round(w.range)}`).join('\n') + '\n' +
       `Vague ${this.waves.number} · phase ${this.waves.state} · t=${this.waves.time.toFixed(1)}s\n` +
       `XP ${pl.xp}/${pl.xpToNext}   Cristaux ${this.orbs.list.length}   Stats ${JSON.stringify(pl.statLevels)}\n` +
-      `F3 masquer · ${d.levelUpKey} épée +1 · ${d.burstKey} +50 ennemis · ${d.godModeKey} invincible · ${d.skipKey} phase suivante · ${d.levelKey} +1 niveau · ${d.unlockKey} nouvelle arme`;
+      `F3 masquer · ${d.levelUpKey} épée +1 · ${d.burstKey} +50 ennemis · ${d.godModeKey} invincible · ${d.skipKey} phase suivante · ${d.maxKey} tout au max`;
   }
 };

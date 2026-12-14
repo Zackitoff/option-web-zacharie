@@ -62,6 +62,21 @@ html, body {
   pointer-events: none;
 }
 
+/* Bouton du mode debug (F3) : toutes les armes et améliorations au maximum. */
+#debug-max {
+  position: fixed;
+  top: 6px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 30;
+  padding: 4px 10px;
+  font: bold 12px monospace;
+  color: #120e1a;
+  background: #fbf236;
+  border: 2px solid #120e1a;
+  cursor: pointer;
+}
+
 #message[hidden] {
   display: none;
 }

@@ -319,7 +319,6 @@ G.CONFIG = {
     burstKey: 'F6',            // fait apparaître 50 ennemis d'un coup (test de charge)
     godModeKey: 'F7',          // joueur invincible
     skipKey: 'F8',             // passe à la phase suivante de la vague
-    levelKey: 'F9',            // gagne un niveau tout de suite
-    unlockKey: 'F2',           // débloque la prochaine arme non possédée
+    maxKey: 'F9',              // tout au maximum : toutes les armes et toutes les stats (aussi un bouton)
   },
 };
