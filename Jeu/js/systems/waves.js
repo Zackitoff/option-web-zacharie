@@ -5,6 +5,8 @@
      fight   → les ennemis apparaissent selon les « segments » et « events »
      boss    → le boss apparaît (+ quelques ennemis normaux)
      cleared → boss vaincu : les ennemis restants disparaissent, courte pause
+   Une vague dont le boss est « null » (dans la liste des boss) se termine sans boss :
+   on passe directement à « cleared » à la fin du chrono.
    Puis vague suivante, ou victoire après la dernière.
    Toutes les valeurs sont dans G.CONFIG.waves et G.CONFIG.bosses.
    ========================================================================== */
@@ -151,8 +153,12 @@ G.WaveManager = class {
   /* ---------- Boss ---------- */
 
   startBoss() {
-    this.state = 'boss';
     const bossCfg = G.CONFIG.bosses[this.index];
+    if (!bossCfg) { // vague sans boss : courte pause, puis vague suivante
+      this.onBossDefeated();
+      return;
+    }
+    this.state = 'boss';
     // « spawnAt » : le boss apparaît à un endroit précis (ex. le roi se lève de son trône).
     const pos = bossCfg.spawnAt || G.spawnPositionOutsideView(this.game);
     if (bossCfg.spawnAt && bossCfg.spawnAt.prop) this.game.arena.showProp(bossCfg.spawnAt.prop, false);

@@ -83,7 +83,7 @@ G.Game = class {
     const ecfg = G.CONFIG.enemies;
     this.maxEnemyRadius = Math.max(
       Math.max(...Object.values(ecfg.types).map((t) => t.radius)) * ecfg.elite.sizeMultiplier,
-      ...G.CONFIG.bosses.map((b) => b.radius),
+      ...G.CONFIG.bosses.filter(Boolean).map((b) => b.radius), // null = vague sans boss
     );
   }
 

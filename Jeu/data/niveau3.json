@@ -285,8 +285,121 @@
   "waves": {
     "list": [
       {
-        "title": "Le sanctuaire",
-        "duration": 20,
+        "title": "Le parvis du sanctuaire",
+        "duration": 45,
+        "maxAlive": 28,
+        "scale": {
+          "hp": 2.6,
+          "damage": 1.4,
+          "speed": 1.0
+        },
+        "segments": [
+          {
+            "from": 0,
+            "interval": 1.2,
+            "batch": 1,
+            "weights": {
+              "basic": 4,
+              "ranged": 1
+            }
+          },
+          {
+            "from": 15,
+            "interval": 0.9,
+            "batch": 2,
+            "weights": {
+              "basic": 3,
+              "fast": 2,
+              "ranged": 1
+            }
+          },
+          {
+            "from": 30,
+            "interval": 0.8,
+            "batch": 2,
+            "eliteChance": 0.05,
+            "weights": {
+              "basic": 3,
+              "fast": 2,
+              "ranged": 2,
+              "tank": 1
+            }
+          }
+        ],
+        "events": [
+          {
+            "at": 38,
+            "type": "ring",
+            "enemy": "basic",
+            "count": 12
+          }
+        ]
+      },
+      {
+        "title": "La garde royale",
+        "duration": 60,
+        "maxAlive": 40,
+        "scale": {
+          "hp": 3.2,
+          "damage": 1.5,
+          "speed": 1.05
+        },
+        "segments": [
+          {
+            "from": 0,
+            "interval": 0.9,
+            "batch": 2,
+            "eliteChance": 0.06,
+            "weights": {
+              "basic": 3,
+              "fast": 2,
+              "ranged": 2,
+              "tank": 1
+            }
+          },
+          {
+            "from": 25,
+            "interval": 0.7,
+            "batch": 2,
+            "eliteChance": 0.1,
+            "weights": {
+              "basic": 3,
+              "fast": 3,
+              "ranged": 2,
+              "tank": 2
+            }
+          },
+          {
+            "from": 45,
+            "interval": 0.6,
+            "batch": 3,
+            "eliteChance": 0.12,
+            "weights": {
+              "basic": 2,
+              "fast": 3,
+              "ranged": 3,
+              "tank": 2
+            }
+          }
+        ],
+        "events": [
+          {
+            "at": 20,
+            "type": "swarm",
+            "enemy": "fast",
+            "count": 10
+          },
+          {
+            "at": 50,
+            "type": "ring",
+            "enemy": "tank",
+            "count": 8
+          }
+        ]
+      },
+      {
+        "title": "Le Roi",
+        "duration": 6,
         "maxAlive": 26,
         "scale": {
           "hp": 3.2,
@@ -296,16 +409,6 @@
         "segments": [
           {
             "from": 0,
-            "interval": 1.4,
-            "batch": 1,
-            "weights": {
-              "basic": 3,
-              "tank": 1,
-              "ranged": 1
-            }
-          },
-          {
-            "from": 10,
             "interval": 1.1,
             "batch": 2,
             "eliteChance": 0.08,
@@ -323,6 +426,8 @@
     "bossPhaseSpawnMultiplier": 1
   },
   "bosses": [
+    null,
+    null,
     {
       "name": "Le Roi",
       "behavior": "boss",

@@ -209,7 +209,7 @@ Pour revenir au niveau 1 seul pendant les tests : dans la console du navigateur,
 
 ## `niveau3.json` : le niveau 3, « Le Sanctuaire du Trône »
 
-Il se débloque en battant la Reine Mycélium. Même principe que `niveau2.json` (seulement ce qui change). Le déroulement : cinématique d'entrée → autel → courte vague → le Roi → cinématique de fin → écran « FIN » → victoire.
+Il se débloque en battant la Reine Mycélium. Même principe que `niveau2.json` (seulement ce qui change). Le déroulement : cinématique d'entrée → autel → 2 vagues de combat (« Le parvis du sanctuaire », « La garde royale ») → le Roi → cinématique de fin → écran « FIN » → victoire.
 
 **La salle** (`arena`) : petite salle fermée (`width`, `height`), sans chemins (`"paths": null`) ni décor au hasard.
 - `floorTiles`, `outsideTile` (mur autour), `wallFace` (façade du mur du haut) ;
@@ -220,6 +220,8 @@ Il se débloque en battant la Reine Mycélium. Même principe que `niveau2.json`
 - `playerStart` : point de départ de la princesse.
 
 **L'autel** (`altar`) : `picks` (nombre d'armes à choisir), `weaponLevel` (leur niveau de départ), `title`, `subtitle`, `button`. Sans section `altar`, pas d'autel (niveaux 1 et 2).
+
+**Vagues sans boss** : dans `bosses`, mettre `null` à la place d'un boss (ici `[null, null, { le Roi }]`). La vague se termine alors à la fin du chrono, par une courte pause, sans boss.
 
 **Le Roi** (`bosses`) : un boss normal, avec en plus :
 - `spawnAt` : `{ x, y, prop }` il apparaît là, et le décor `prop` (le roi assis) disparaît ;
