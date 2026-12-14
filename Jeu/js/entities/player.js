@@ -195,6 +195,35 @@ G.Player = class {
     };
   }
 
+  /* Mode ULTRA : petites flammes qui lèchent la princesse et braises qui montent. */
+  drawBurning(ctx, x, top, feetY) {
+    const t = performance.now() / 1000;
+    const cols = ['#ac3232', '#e8641a', '#ffa236', '#fbf236'];
+    // Lueur orange qui pulse autour d'elle.
+    ctx.globalAlpha = 0.18 + 0.08 * Math.sin(t * 9);
+    ctx.fillStyle = '#ff7a1a';
+    ctx.fillRect(x - 9, top + 6, 18, feetY - top - 4);
+    ctx.globalAlpha = 1;
+    const tongues = [-8, -5, -2, 1, 4, 7];
+    tongues.forEach((dx, i) => {
+      const h = 5 + Math.round((Math.sin(t * 11 + i * 2.1) + 1) * 3.5);
+      const base = feetY - 1 - (i % 3) * 4;
+      for (let k = 0; k < h; k++) {
+        ctx.fillStyle = cols[Math.min(3, Math.floor((k * 4) / h))];
+        const wob = Math.round(Math.sin(t * 7 + i + k * 0.6));
+        ctx.fillRect(x + dx + wob, base - k, k < h - 2 ? 2 : 1, 1);
+      }
+    });
+    // Braises qui s'envolent au-dessus de sa tête.
+    for (let i = 0; i < 4; i++) {
+      const k = (t * 0.9 + i * 0.25) % 1;
+      ctx.globalAlpha = 1 - k;
+      ctx.fillStyle = i % 2 ? '#ffa236' : '#fbf236';
+      ctx.fillRect(Math.round(x - 5 + i * 3 + Math.sin(t * 3 + i) * 2), Math.round(feetY - 8 - k * (feetY - top)), 1, 1);
+    }
+    ctx.globalAlpha = 1;
+  }
+
   draw(ctx, alpha) {
     if (this.hidden) return;
     const s = this.cfg.sprite;
@@ -237,6 +266,8 @@ G.Player = class {
       ctx.fillStyle = this.cfg.placeholderColor;
       ctx.fillRect(x - 8, top + 6, 16, 24);
     }
+
+    if (G.hardcore.burning) this.drawBurning(ctx, x, top, sy);
 
     if (this.cfg.showHpBar && !(G.game && G.game.state === 'story')) { // pas de barre pendant les cinématiques
       const w = 20;

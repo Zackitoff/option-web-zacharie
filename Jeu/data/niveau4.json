@@ -123,15 +123,15 @@
         "duration": 60,
         "maxAlive": 55,
         "scale": {
-          "hp": 1.6,
+          "hp": 1.2,
           "damage": 1.1,
           "speed": 1.05
         },
         "segments": [
           {
             "from": 0,
-            "interval": 0.9,
-            "batch": 1,
+            "interval": 0.45,
+            "batch": 2,
             "weights": {
               "basic": 3,
               "fast": 1
@@ -139,7 +139,7 @@
           },
           {
             "from": 20,
-            "interval": 0.7,
+            "interval": 0.45,
             "batch": 2,
             "weights": {
               "basic": 3,
@@ -149,8 +149,8 @@
           },
           {
             "from": 40,
-            "interval": 0.55,
-            "batch": 2,
+            "interval": 0.4,
+            "batch": 3,
             "eliteChance": 0.05,
             "weights": {
               "basic": 3,
@@ -161,6 +161,18 @@
           }
         ],
         "events": [
+          {
+            "at": 1,
+            "type": "ring",
+            "enemy": "basic",
+            "count": 14
+          },
+          {
+            "at": 10,
+            "type": "swarm",
+            "enemy": "fast",
+            "count": 10
+          },
           {
             "at": 30,
             "type": "swarm",
@@ -212,6 +224,12 @@
         ],
         "events": [
           {
+            "at": 1,
+            "type": "ring",
+            "enemy": "basic",
+            "count": 18
+          },
+          {
             "at": 15,
             "type": "ring",
             "enemy": "fast",
@@ -261,6 +279,12 @@
           }
         ],
         "events": [
+          {
+            "at": 1,
+            "type": "ring",
+            "enemy": "basic",
+            "count": 22
+          },
           {
             "at": 15,
             "type": "ring",

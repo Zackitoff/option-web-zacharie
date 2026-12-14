@@ -24,7 +24,8 @@ G.hardcore = {
     this.healShown = 0;  // PV regagnés pas encore affichés
     this.healTimer = 0;
     this.zoneTimer = this.cfg ? this.cfg.zoneEvery : 0;
-    this.zoneMult = 1; // < 1 : zones plus fréquentes (phase « Le brasier » du boss)
+    this.zoneMult = 1;
+    this.burning = false; // < 1 : zones plus fréquentes (phase « Le brasier » du boss)
   },
 
   update(dt, game) {
@@ -33,6 +34,7 @@ G.hardcore = {
     const w = game.waves;
     if (!c || p.hp <= 0) return;
     const fighting = w.state === 'fight' || w.state === 'boss';
+    this.burning = fighting && !p.god; // la princesse affiche des flammes
 
     // Brûlure continue.
     if (fighting && !p.god) {
