@@ -77,13 +77,16 @@ G.bossMechanics = {
       const e = game.spawnEnemy(o.enemy, boss.x, boss.y, false, null, true);
       e.orbit = { owner: boss, angle: (i / o.count) * Math.PI * 2, radius: o.radius, spin: o.spin, lift: o.lift ?? 14 };
       G.enemyBehaviors.orbit(e, 0);
-      list.push(e);
+      list.push({ e, id: e.id });
     }
+    // Un ennemi mort est recyclé (pool) pour un nouvel ennemi : on compare aussi
+    // son identifiant, sinon un soldat réutilisé passerait pour un joyau vivant.
+    const jewelAlive = (j) => j.e.alive && j.e.id === j.id;
     return {
       update(dt) {
         t += dt;
         if (broken) return;
-        if (list.every((e) => !e.alive)) {
+        if (!list.some(jewelAlive)) {
           broken = true;
           boss.untargetable = false;
           game.effects.burst(boss.x, boss.y - 16, '#fbf236', 16);
@@ -93,7 +96,7 @@ G.bossMechanics = {
       },
       end() {
         boss.untargetable = false;
-        for (const e of list) if (e.alive) { e.alive = false; game.effects.burst(e.x, e.y, '#d95763', 5); }
+        for (const j of list) if (jewelAlive(j)) { j.e.alive = false; game.effects.burst(j.e.x, j.e.y, '#d95763', 5); }
       },
       draw(ctx) {
         if (!broken) G.drawBossShield(ctx, boss, '#fbf236', t);
