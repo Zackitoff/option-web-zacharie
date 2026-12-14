@@ -65,6 +65,7 @@ G.Hud = class {
     this.set(this.hpFill, 'backgroundColor', color);
     this.set(this.hpText, 'text', `${Math.ceil(p.hp)} / ${p.maxHp}`);
     this.hpTrack.classList.toggle('danger', hpRatio <= ui.hpDangerRatio);
+    this.hpTrack.classList.toggle('burning', G.hardcore.active); // mode ultra : la barre brûle
 
     this.set(this.level, 'text', `NIV. ${p.level}`);
     this.set(this.xpFill, 'width', `${Math.min(100, (p.xp / p.xpToNext) * 100).toFixed(1)}%`);

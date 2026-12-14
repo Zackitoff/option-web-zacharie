@@ -61,6 +61,7 @@ G.PotionSystem = class {
   /* Appelé à la mort d'un ennemi : butin éventuel. */
   onEnemyKilled(enemy, game) {
     const c = this.cfg;
+    if (G.hardcore.cfg && G.hardcore.cfg.noPotions) return; // mode ultra : pas de potions
     if (enemy.isBoss) {
       for (let i = 0; i < c.bossDrop; i++) {
         const a = (i / Math.max(1, c.bossDrop)) * Math.PI * 2;
@@ -76,8 +77,9 @@ G.PotionSystem = class {
     const pl = game.player;
     const w = game.waves.state;
 
-    // Apparitions régulières pendant les combats.
-    if (w === 'fight' || w === 'boss') {
+    // Apparitions régulières pendant les combats (jamais en mode ultra).
+    const allowed = !(G.hardcore.cfg && G.hardcore.cfg.noPotions);
+    if (allowed && (w === 'fight' || w === 'boss')) {
       this.timer -= dt;
       if (this.timer <= 0) {
         this.resetTimer();

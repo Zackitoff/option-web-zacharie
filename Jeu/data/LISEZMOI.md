@@ -237,3 +237,18 @@ Il se débloque en battant la Reine Mycélium. Même principe que `niveau2.json`
 
 **L'écran « FIN »** (`ui`) : `finaleTitle` et `credits` (une ligne par entrée ; une ligne qui commence par `#` est écrite en grand et en doré). Sans `credits`, la victoire s'affiche directement.
 
+## `niveau4.json` : le niveau 4, « La forêt en flammes » (mode ULTRA)
+
+Il se débloque en finissant le niveau 3. C'est la carte du niveau 1, en feu : les images `…_feu` (`assets/sprites/decor/feu/`) sont des versions recolorées des originaux, fabriquées par `tools/gen_niveau4.py` (qui dessine aussi le boss `n4_seigneur` et les `n4_cendreux`, provisoires).
+
+**`hardcore`** (les règles du mode ULTRA, code dans `js/systems/hardcore.js`) :
+- `burnPerSecond`, `burnPerWave` : PV perdus par seconde pendant les combats, et en plus à chaque vague ;
+- `healPerKill`, `healElite`, `healBoss` : PV rendus en tuant (un type d'ennemi peut avoir son propre `healOnKill`) ;
+- `zoneEvery` → `zoneEveryMin` (s), `zoneCount`, `zoneRadius`, `zoneWarn`, `zoneDamage`, `zoneSpread` : les cercles de feu qui tombent près de la princesse ;
+- `noPotions` : plus de potions ; `noHealing` : ni carte « Soin » ni soin de Vitalité.
+
+**Le Seigneur des Cendres** (boss final) : trois mécaniques dans `js/entities/bossMechanics.js` :
+- `trail` : traînée de feu derrière ses charges (`spacing`, `life`, `radius`, `damage`, `minSpeed` ; `zoneMult` < 1 rend les cercles de feu plus fréquents) ;
+- `imps` : `count` cendreux (`enemy`) toutes les `every` secondes, à `spawnDist` du boss ; s'ils l'atteignent, ils le soignent de `heal` PV.
+Les écrans d'explication utilisent les animations `trail`, `imps` et `blaze`.
+

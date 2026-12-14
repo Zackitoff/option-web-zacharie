@@ -634,6 +634,20 @@ html, body {
   animation: hp-danger 0.5s steps(2) infinite;
 }
 
+/* Mode ultra : la barre de vie est entourée de flammes qui vacillent. */
+#hp-track.burning {
+  box-shadow: 0 0 0 3px #ff7a1a, 0 0 10px 2px rgba(255, 106, 26, 0.6);
+  animation: hp-burn 0.4s steps(2) infinite;
+}
+
+#hp-track.burning.danger {
+  animation: hp-danger 0.5s steps(2) infinite;
+}
+
+@keyframes hp-burn {
+  50% { box-shadow: 0 0 0 3px #ffb43c, 0 0 14px 3px rgba(255, 140, 40, 0.7); }
+}
+
 @keyframes hp-danger {
   50% { box-shadow: 0 0 0 3px #e04848; }
 }

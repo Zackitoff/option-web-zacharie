@@ -39,7 +39,8 @@ G.upgrades = {
 
     const hc = G.CONFIG.healCard;
     const heal = { kind: 'heal', weight: w.heal, title: hc.title, desc: `Rend ${cfg.healAmount} PV`, color: hc.color, icon: hc.icon, tag: hc.tag };
-    if (player.hp < player.maxHp) {
+    const noHeal = G.hardcore.cfg && G.hardcore.cfg.noHealing; // mode ultra : pas de carte Soin
+    if (player.hp < player.maxHp && !noHeal) {
       if (player.hp / player.maxHp < 0.5) heal.weight *= 3;
       pool.push(heal);
     }
@@ -54,7 +55,7 @@ G.upgrades = {
       result.push(pool.splice(i, 1)[0]);
     }
     // Tout est au maximum : on propose au moins un soin.
-    if (!result.length) result.push(heal);
+    if (!result.length && !noHeal) result.push(heal);
     return result;
   },
 

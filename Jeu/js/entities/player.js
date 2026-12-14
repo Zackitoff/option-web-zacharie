@@ -94,7 +94,7 @@ G.Player = class {
       const v = s.effect[key];
       switch (key) {
         case 'maxHp': this.maxHp += v; break;
-        case 'heal': this.heal(v); break;
+        case 'heal': if (!(G.hardcore.cfg && G.hardcore.cfg.noHealing)) this.heal(v); break; // pas en mode ultra
         case 'speedPercent': this.speed += (this.cfg.speed * v) / 100; break;
         case 'pickupPercent': this.pickupRadius += (this.cfg.pickupRadius * v) / 100; break;
         default: this[key] += v; // defense, damageMultiplier, attackSpeedMultiplier, areaMultiplier

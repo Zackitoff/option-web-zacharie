@@ -1,0 +1,598 @@
+{
+  "name": "La forêt en flammes",
+  "skins": {
+    "floor_0": "floor_0_feu",
+    "floor_1": "floor_1_feu",
+    "floor_2": "floor_2_feu",
+    "floor_3": "floor_3_feu",
+    "floor_4": "floor_4_feu",
+    "floor_5": "floor_5_feu",
+    "tree_pink": "tree_pink_feu",
+    "tree_dark": "tree_dark_feu",
+    "bush": "bush_feu",
+    "stump": "stump_feu",
+    "grass": "grass_feu",
+    "stones": "stones_feu",
+    "mushrooms": "mushrooms_feu",
+    "flowers_pink": "flowers_pink_feu",
+    "flowers_cyan": "flowers_cyan_feu",
+    "lamp": "lamp_feu",
+    "lamp_cyan": "lamp_cyan_feu",
+    "crystals": "crystals_feu"
+  },
+  "display": {
+    "voidColor": "#120806"
+  },
+  "arena": {
+    "seed": 41,
+    "fallbackColors": [
+      "#1e110d",
+      "#2a1711"
+    ],
+    "paths": {
+      "colors": {
+        "edge": "#140b09",
+        "base": "#3b2418",
+        "light": "#4a2d1e",
+        "dark": "#2c1a12",
+        "pebble": "#6a4430"
+      }
+    },
+    "lights": {
+      "mushrooms": {
+        "color": "#ff8a2a",
+        "radius": 14,
+        "alpha": 0.22
+      },
+      "crystals": {
+        "color": "#ff6a2a",
+        "radius": 16,
+        "alpha": 0.26
+      },
+      "flowers_cyan": {
+        "color": "#ff7a1a",
+        "radius": 8,
+        "alpha": 0.16
+      },
+      "flowers_pink": {
+        "color": "#ff7a1a",
+        "radius": 8,
+        "alpha": 0.16
+      },
+      "lamp": {
+        "color": "#ffb43c",
+        "radius": 26,
+        "alpha": 0.32,
+        "flicker": true
+      },
+      "lamp_cyan": {
+        "color": "#ffb43c",
+        "radius": 24,
+        "alpha": 0.3,
+        "flicker": true
+      }
+    },
+    "fireflies": {
+      "count": 320,
+      "colors": [
+        "#ff7a1a",
+        "#ffb43c",
+        "#ffd56a",
+        "#ff4a1a"
+      ],
+      "speed": 16,
+      "glowRadius": 3
+    },
+    "haze": {
+      "color": "#ff5a1a",
+      "alpha": 0.1,
+      "reach": 0.55
+    },
+    "vignette": {
+      "color": "#3a0a02",
+      "alpha": 0.6,
+      "inner": 0.42
+    }
+  },
+  "ui": {
+    "levelName": "La forêt en flammes",
+    "subtitle": "Niveau 4 · ULTRA : la forêt brûle.",
+    "victorySub": "Les flammes sont éteintes. La reine a sauvé sa forêt."
+  },
+  "hardcore": {
+    "burnPerSecond": 1.5,
+    "burnPerWave": 0.5,
+    "healPerKill": 2,
+    "healElite": 8,
+    "healBoss": 40,
+    "zoneEvery": 5,
+    "zoneEveryMin": 2.2,
+    "zoneCount": 2,
+    "zoneRadius": 18,
+    "zoneWarn": 1.3,
+    "zoneDamage": 14,
+    "zoneSpread": 60,
+    "noPotions": true,
+    "noHealing": true
+  },
+  "waves": {
+    "bossPhaseSpawnMultiplier": 0.3,
+    "list": [
+      {
+        "title": "La fumée",
+        "duration": 60,
+        "maxAlive": 55,
+        "scale": {
+          "hp": 1.6,
+          "damage": 1.1,
+          "speed": 1.05
+        },
+        "segments": [
+          {
+            "from": 0,
+            "interval": 0.9,
+            "batch": 1,
+            "weights": {
+              "basic": 3,
+              "fast": 1
+            }
+          },
+          {
+            "from": 20,
+            "interval": 0.7,
+            "batch": 2,
+            "weights": {
+              "basic": 3,
+              "fast": 2,
+              "ranged": 1
+            }
+          },
+          {
+            "from": 40,
+            "interval": 0.55,
+            "batch": 2,
+            "eliteChance": 0.05,
+            "weights": {
+              "basic": 3,
+              "fast": 2,
+              "ranged": 1,
+              "tank": 1
+            }
+          }
+        ],
+        "events": [
+          {
+            "at": 30,
+            "type": "swarm",
+            "enemy": "fast",
+            "count": 10
+          },
+          {
+            "at": 50,
+            "type": "ring",
+            "enemy": "basic",
+            "count": 16
+          }
+        ]
+      },
+      {
+        "title": "Les braises",
+        "duration": 60,
+        "maxAlive": 90,
+        "scale": {
+          "hp": 2.2,
+          "damage": 1.5,
+          "speed": 1.1
+        },
+        "segments": [
+          {
+            "from": 0,
+            "interval": 0.6,
+            "batch": 2,
+            "eliteChance": 0.06,
+            "weights": {
+              "basic": 3,
+              "fast": 3,
+              "ranged": 2,
+              "tank": 1
+            }
+          },
+          {
+            "from": 30,
+            "interval": 0.45,
+            "batch": 3,
+            "eliteChance": 0.1,
+            "weights": {
+              "basic": 3,
+              "fast": 3,
+              "ranged": 2,
+              "tank": 2
+            }
+          }
+        ],
+        "events": [
+          {
+            "at": 15,
+            "type": "ring",
+            "enemy": "fast",
+            "count": 20
+          },
+          {
+            "at": 40,
+            "type": "swarm",
+            "enemy": "tank",
+            "count": 8
+          }
+        ]
+      },
+      {
+        "title": "Le brasier",
+        "duration": 60,
+        "maxAlive": 150,
+        "scale": {
+          "hp": 3,
+          "damage": 1.7,
+          "speed": 1.15
+        },
+        "segments": [
+          {
+            "from": 0,
+            "interval": 0.4,
+            "batch": 3,
+            "eliteChance": 0.1,
+            "weights": {
+              "basic": 3,
+              "fast": 3,
+              "ranged": 3,
+              "tank": 2
+            }
+          },
+          {
+            "from": 30,
+            "interval": 0.3,
+            "batch": 4,
+            "eliteChance": 0.15,
+            "weights": {
+              "basic": 3,
+              "fast": 4,
+              "ranged": 3,
+              "tank": 3
+            }
+          }
+        ],
+        "events": [
+          {
+            "at": 15,
+            "type": "ring",
+            "enemy": "fast",
+            "count": 24
+          },
+          {
+            "at": 35,
+            "type": "swarm",
+            "enemy": "basic",
+            "count": 20
+          },
+          {
+            "at": 50,
+            "type": "ring",
+            "enemy": "tank",
+            "count": 12
+          }
+        ]
+      }
+    ]
+  },
+  "bosses": [
+    {
+      "name": "Gardien des ruines",
+      "behavior": "boss",
+      "hp": 700,
+      "speed": 30,
+      "damage": 18,
+      "radius": 15,
+      "xp": 50,
+      "knockbackResist": 1,
+      "showHpBar": false,
+      "sprite": {
+        "key": "boss_gardien",
+        "anchorX": 20,
+        "anchorY": 22,
+        "feetY": 37,
+        "nativeFacing": 1,
+        "bobPixels": 1,
+        "bobPeriod": 0.5
+      },
+      "shape": "square",
+      "size": 30,
+      "color": "#ff5a1a",
+      "phases": [
+        {
+          "hpBelow": 1,
+          "speedMult": 1,
+          "pause": 1.6,
+          "patterns": [
+            {
+              "type": "charge"
+            },
+            {
+              "type": "ring",
+              "count": 10,
+              "gap": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sentinelle",
+      "behavior": "boss",
+      "hp": 1700,
+      "speed": 34,
+      "damage": 20,
+      "radius": 17,
+      "xp": 100,
+      "knockbackResist": 1,
+      "showHpBar": false,
+      "sprite": {
+        "key": "boss_sentinelle",
+        "anchorX": 20,
+        "anchorY": 20,
+        "feetY": 39,
+        "nativeFacing": 1,
+        "bobPixels": 1,
+        "bobPeriod": 0.6
+      },
+      "shape": "circle",
+      "size": 34,
+      "color": "#ff7a1a",
+      "phases": [
+        {
+          "hpBelow": 1,
+          "speedMult": 1,
+          "pause": 1.5,
+          "patterns": [
+            {
+              "type": "fan"
+            },
+            {
+              "type": "slam",
+              "count": 3
+            },
+            {
+              "type": "ring",
+              "count": 14,
+              "gap": 3,
+              "waves": 2
+            },
+            {
+              "type": "summon",
+              "enemy": "fast",
+              "count": 6
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Le Seigneur des Cendres",
+      "behavior": "boss",
+      "hp": 4200,
+      "speed": 42,
+      "damage": 28,
+      "radius": 13,
+      "xp": 300,
+      "knockbackResist": 1,
+      "showHpBar": false,
+      "sprite": {
+        "key": "n4_seigneur",
+        "anchorX": 24,
+        "anchorY": 30,
+        "feetY": 46,
+        "nativeFacing": 1,
+        "bobPixels": 1,
+        "bobPeriod": 0.6
+      },
+      "shape": "square",
+      "size": 28,
+      "color": "#e8641a",
+      "transitionTime": 1.6,
+      "bannerSub": "Le Seigneur des Cendres : esquive ses charges et ses flammes",
+      "phases": [
+        {
+          "name": "La torche : ne reste pas dans sa traînée de feu",
+          "hpBelow": 1,
+          "speedMult": 1,
+          "pause": 1.0,
+          "mechanic": {
+            "type": "trail",
+            "spacing": 8,
+            "life": 4.5,
+            "radius": 8,
+            "damage": 10,
+            "minSpeed": 140
+          },
+          "tutorial": {
+            "title": "LA TORCHE",
+            "anim": "trail",
+            "text": "Le Seigneur fonce sur toi en laissant une traînée de feu derrière lui. Écarte-toi de la ligne rouge, ne reste pas dans les flammes, et frappe-le quand il s'arrête."
+          },
+          "patterns": [
+            {
+              "type": "charge",
+              "repeats": 2,
+              "speed": 260,
+              "distance": 300,
+              "windup": 0.8,
+              "trackTime": 0.5
+            },
+            {
+              "type": "fan",
+              "volleys": 2
+            },
+            {
+              "type": "charge",
+              "repeats": 1,
+              "speed": 260,
+              "distance": 300,
+              "windup": 0.8,
+              "trackTime": 0.5
+            }
+          ]
+        },
+        {
+          "name": "Les cendreux : tue-les avant qu'ils l'atteignent",
+          "hpBelow": 0.66,
+          "speedMult": 0.8,
+          "pause": 1.2,
+          "mechanic": {
+            "type": "imps",
+            "enemy": "cendreux",
+            "count": 5,
+            "every": 7,
+            "heal": 120,
+            "spawnDist": 150
+          },
+          "tutorial": {
+            "title": "LES CENDREUX",
+            "anim": "imps",
+            "text": "Il appelle des cendreux qui marchent vers lui. S'ils l'atteignent, ils le soignent ! Tue-les avant : chaque cendreux abattu te rend beaucoup de vie."
+          },
+          "patterns": [
+            {
+              "type": "ring",
+              "count": 14,
+              "gap": 3
+            },
+            {
+              "type": "rain",
+              "count": 6
+            },
+            {
+              "type": "fan",
+              "volleys": 2
+            }
+          ]
+        },
+        {
+          "name": "Le brasier : tout brûle, ne t'arrête pas",
+          "hpBelow": 0.33,
+          "speedMult": 1.25,
+          "pause": 0.8,
+          "color": "#ff5a1a",
+          "mechanic": {
+            "type": "trail",
+            "spacing": 8,
+            "life": 5.5,
+            "radius": 8,
+            "damage": 10,
+            "minSpeed": 140,
+            "zoneMult": 0.45
+          },
+          "tutorial": {
+            "title": "LE BRASIER",
+            "anim": "blaze",
+            "text": "Tout s'embrase : les zones de feu tombent deux fois plus souvent et il charge encore. Ne t'arrête jamais, quitte chaque cercle avant qu'il frappe et continue de tuer pour tenir."
+          },
+          "patterns": [
+            {
+              "type": "charge",
+              "repeats": 2,
+              "speed": 290,
+              "distance": 320,
+              "windup": 0.7,
+              "trackTime": 0.45
+            },
+            {
+              "type": "spiral",
+              "duration": 2.2
+            },
+            {
+              "type": "rain",
+              "count": 8
+            },
+            {
+              "type": "charge",
+              "repeats": 1,
+              "speed": 290,
+              "distance": 320,
+              "windup": 0.7,
+              "trackTime": 0.45
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "story": {
+    "intro": [
+      {
+        "who": "narrator",
+        "text": "Quelques lunes après le couronnement, une odeur de fumée réveille la reine en pleine nuit."
+      },
+      {
+        "who": "narrator",
+        "text": "La forêt brûle. Les flammes dévorent les arbres et la chaleur est insoutenable."
+      },
+      {
+        "who": "seigneur",
+        "text": "Ton père m'avait promis cette forêt, petite reine. Si je ne peux pas l'avoir… personne ne l'aura."
+      },
+      {
+        "who": "princess",
+        "text": "Chaque seconde ici me consume. Je n'ai pas le temps de fuir : je dois me battre pour tenir."
+      }
+    ],
+    "ending": [
+      {
+        "who": "seigneur",
+        "text": "Brûle… tout brûle… Même toi, tu finiras en cendres."
+      },
+      {
+        "who": "princess",
+        "text": "Les ronces repoussent toujours sur les cendres. Toujours."
+      },
+      {
+        "who": "narrator",
+        "text": "Une pluie fine se met à tomber. Une à une, les flammes s'éteignent."
+      },
+      {
+        "who": "princess",
+        "text": "Dors, ma forêt. Demain, tu refleuriras."
+      }
+    ],
+    "speakers": {
+      "seigneur": {
+        "name": "Le Seigneur des Cendres",
+        "portrait": "n4_seigneur"
+      }
+    }
+  },
+  "enemies": {
+    "types": {
+      "cendreux": {
+        "name": "Cendreux",
+        "behavior": "toOwner",
+        "hp": 30,
+        "speed": 34,
+        "damage": 8,
+        "radius": 6,
+        "xp": 3,
+        "knockbackResist": 0.5,
+        "healOnKill": 10,
+        "sprite": {
+          "key": "n4_cendreux",
+          "anchorX": 8,
+          "anchorY": 9,
+          "feetY": 14,
+          "nativeFacing": 1,
+          "bobPixels": 1,
+          "bobPeriod": 0.25
+        },
+        "shape": "circle",
+        "size": 10,
+        "color": "#e8641a"
+      }
+    }
+  }
+}

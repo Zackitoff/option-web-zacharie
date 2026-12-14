@@ -14,6 +14,11 @@
                colonne (option « obstacles » de l'attaque charge).
      pact    : bouclier d'ombre ; des dalles de lumière au sol se chargent quand
                le joueur se tient dessus, et un rayon brise le bouclier.
+   Niveau 4 (le Seigneur des Cendres) :
+     trail   : en fonçant, le boss laisse une traînée de feu qui brûle quelques
+               secondes (« zoneMult » accélère aussi les zones de feu du mode ultra) ;
+     imps    : des cendreux marchent vers le boss ; s'ils l'atteignent, ils le
+               soignent. Les tuer avant soigne la princesse (healOnKill).
    ========================================================================== */
 
 G.enemyBehaviors.orbit = (e, dt) => {
@@ -24,6 +29,45 @@ G.enemyBehaviors.orbit = (e, dt) => {
   e.y = o.owner.y - o.lift + Math.sin(o.angle) * o.radius * 0.7;
   e.moveX = Math.cos(o.angle) * 2; // pour l'orientation du sprite
   e.moveY = 0;
+};
+
+/* Un cendreux marche vers son maître (e.owner) ; arrivé, il le soigne et disparaît. */
+G.enemyBehaviors.toOwner = (e, dt, game) => {
+  const o = e.owner;
+  if (!o || !o.alive) {
+    G.enemyBehaviors.chase(e, dt, game);
+    return;
+  }
+  const dx = o.x - e.x;
+  const dy = o.y - e.y;
+  const d = Math.hypot(dx, dy) || 1;
+  e.moveX = (dx / d) * e.speed;
+  e.moveY = (dy / d) * e.speed;
+  if (d < o.radius + e.radius + 2) {
+    const before = o.hp;
+    o.hp = Math.min(o.maxHp, o.hp + (e.healOwner || 0));
+    game.effects.damageNumber(o.x, o.y - o.topOffset - 4, `+${Math.round(o.hp - before)}`, '#5dff7a');
+    game.effects.burst(o.x, o.y - 10, '#ffa236', 10);
+    e.alive = false; // pas d'XP ni de soin pour la princesse : il a atteint le boss
+  }
+};
+
+/* Flammes au sol (pixel art qui vacille). alpha : de 0 à 1. */
+G.drawFirePatch = (ctx, x, y, r, t, alpha = 1) => {
+  const cols = ['#ac3232', '#e8641a', '#ffa236', '#fbf236'];
+  ctx.globalAlpha = alpha * 0.35;
+  ctx.fillStyle = '#e8641a';
+  ctx.fillRect(Math.round(x - r), Math.round(y - r * 0.5), r * 2, Math.round(r));
+  ctx.globalAlpha = alpha;
+  for (let i = 0; i < 6; i++) {
+    const fx = Math.round(x + Math.sin(i * 2.3) * r * 0.8);
+    const h = 2 + Math.round((Math.sin(t * 9 + i * 1.7) + 1) * 2);
+    for (let k = 0; k < h; k++) {
+      ctx.fillStyle = cols[Math.min(3, k)];
+      ctx.fillRect(fx, Math.round(y + Math.cos(i * 1.9) * r * 0.4) - k, 2, 1);
+    }
+  }
+  ctx.globalAlpha = 1;
 };
 
 /* Halo de protection autour du boss (bulle en pointillés qui tourne). */
@@ -66,6 +110,78 @@ G.drawPixelArrow = function (ctx, x, y, a) {
 };
 
 G.bossMechanics = {
+  /* ---------- Niveau 4 : traînée de feu derrière les charges ---------- */
+  trail(brain, o, game) {
+    const boss = brain.boss;
+    const patches = [];
+    let t = 0;
+    let lastX = boss.x;
+    let lastY = boss.y;
+    let dist = 0;
+    G.hardcore.zoneMult = o.zoneMult || 1;
+    return {
+      update(dt) {
+        t += dt;
+        const step = Math.hypot(boss.x - lastX, boss.y - lastY);
+        if (dt > 0 && step / dt >= o.minSpeed) {
+          dist += step;
+          while (dist >= o.spacing) {
+            dist -= o.spacing;
+            patches.push({ x: boss.x, y: boss.y + 6, t: 0 });
+          }
+        }
+        lastX = boss.x;
+        lastY = boss.y;
+        const p = game.player;
+        for (let i = patches.length - 1; i >= 0; i--) {
+          const f = patches[i];
+          f.t += dt;
+          if (f.t >= o.life) { patches.splice(i, 1); continue; }
+          if (Math.hypot(p.x - f.x, p.y - f.y) <= o.radius + p.radius * 0.5) p.takeDamage(o.damage, game);
+        }
+      },
+      end() {
+        patches.length = 0;
+        G.hardcore.zoneMult = 1;
+      },
+      drawBelow(ctx) {
+        for (const f of patches) {
+          const fade = Math.min(1, (o.life - f.t) / 0.8);
+          G.drawFirePatch(ctx, f.x, f.y, o.radius, t + f.x * 0.1, fade);
+        }
+      },
+    };
+  },
+
+  /* ---------- Niveau 4 : cendreux qui viennent soigner le boss ---------- */
+  imps(brain, o, game) {
+    const boss = brain.boss;
+    let timer = 1.5;
+    const a = game.arena;
+    const spawn = () => {
+      for (let i = 0; i < o.count; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const x = Math.max(20, Math.min(a.width - 20, boss.x + Math.cos(ang) * o.spawnDist));
+        const y = Math.max(20, Math.min(a.height - 20, boss.y + Math.sin(ang) * o.spawnDist));
+        const e = game.spawnEnemy(o.enemy, x, y, false, null, true);
+        e.owner = boss;
+        e.healOwner = o.heal;
+        game.effects.burst(x, y, '#ffa236', 6);
+      }
+      if (o.text) game.showBanner(o.text, o.sub || '');
+    };
+    return {
+      update(dt) {
+        timer -= dt;
+        if (timer <= 0) {
+          timer = o.every;
+          spawn();
+        }
+      },
+      end() {},
+    };
+  },
+
   /* ---------- Phase 1 : les joyaux de la couronne ---------- */
   jewels(brain, o, game) {
     const boss = brain.boss;

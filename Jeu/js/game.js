@@ -150,6 +150,7 @@ G.Game = class {
     this.state = 'playing';
     this.endTimer = 0;
     this.waves = new G.WaveManager(this);
+    G.hardcore.reset(); // mode ultra (niveau 4)
   }
 
   /* ---------- Écrans ---------- */
@@ -334,6 +335,7 @@ G.Game = class {
     this.waves.onEnemyKilled(enemy);
     this.orbs.spawn(enemy.x, enemy.y, enemy.xp);
     this.potions.onEnemyKilled(enemy, this);
+    G.hardcore.onKill(enemy, this);
   }
 
   /* Explication d'une phase de boss (js/ui/bossTutorial.js) : demandée par le boss,
@@ -551,6 +553,7 @@ G.Game = class {
       this.hazards.update(dt, this);
       this.orbs.update(dt, this);
       this.potions.update(dt, this);
+      G.hardcore.update(dt, this); // brûlure et zones de feu (niveau 4)
     }
     this.effects.update(dt);
     this.camera.update(dt);
