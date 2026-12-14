@@ -116,7 +116,7 @@
     "noHealing": true
   },
   "waves": {
-    "bossPhaseSpawnMultiplier": 0.3,
+    "bossPhaseSpawnMultiplier": 0.45,
     "list": [
       {
         "title": "La fumée",
@@ -401,9 +401,9 @@
     {
       "name": "Le Seigneur des Cendres",
       "behavior": "boss",
-      "hp": 4200,
-      "speed": 42,
-      "damage": 28,
+      "hp": 7500,
+      "speed": 48,
+      "damage": 38,
       "radius": 13,
       "xp": 300,
       "knockbackResist": 1,
@@ -427,14 +427,15 @@
           "name": "La torche : ne reste pas dans sa traînée de feu",
           "hpBelow": 1,
           "speedMult": 1,
-          "pause": 1.0,
+          "pause": 0.6,
           "mechanic": {
             "type": "trail",
-            "spacing": 8,
-            "life": 4.5,
-            "radius": 8,
-            "damage": 18,
-            "minSpeed": 140
+            "spacing": 7,
+            "life": 6,
+            "radius": 9,
+            "damage": 22,
+            "minSpeed": 140,
+            "zoneMult": 1
           },
           "tutorial": {
             "title": "LA TORCHE",
@@ -444,38 +445,51 @@
           "patterns": [
             {
               "type": "charge",
-              "repeats": 2,
-              "speed": 260,
-              "distance": 300,
-              "windup": 0.8,
-              "trackTime": 0.5
+              "repeats": 3,
+              "speed": 320,
+              "distance": 340,
+              "windup": 0.6,
+              "trackTime": 0.6,
+              "recover": 0.3
             },
             {
               "type": "fan",
-              "volleys": 2
+              "count": 7,
+              "spread": 70,
+              "volleys": 4,
+              "volleyDelay": 0.3,
+              "speed": 120
             },
             {
               "type": "charge",
-              "repeats": 1,
-              "speed": 260,
-              "distance": 300,
-              "windup": 0.8,
-              "trackTime": 0.5
+              "repeats": 2,
+              "speed": 320,
+              "distance": 340,
+              "windup": 0.6,
+              "trackTime": 0.6,
+              "recover": 0.3
+            },
+            {
+              "type": "ring",
+              "count": 18,
+              "gap": 2,
+              "waves": 2,
+              "speed": 85
             }
           ]
         },
         {
           "name": "Les cendreux : tue-les avant qu'ils l'atteignent",
           "hpBelow": 0.66,
-          "speedMult": 0.8,
-          "pause": 1.2,
+          "speedMult": 1,
+          "pause": 0.7,
           "mechanic": {
             "type": "imps",
             "enemy": "cendreux",
-            "count": 5,
-            "every": 7,
-            "heal": 160,
-            "spawnDist": 150
+            "count": 7,
+            "every": 5,
+            "heal": 300,
+            "spawnDist": 140
           },
           "tutorial": {
             "title": "LES CENDREUX",
@@ -485,33 +499,47 @@
           "patterns": [
             {
               "type": "ring",
-              "count": 14,
-              "gap": 3
+              "count": 20,
+              "gap": 2,
+              "waves": 3,
+              "speed": 85
             },
             {
               "type": "rain",
-              "count": 6
+              "count": 10,
+              "spread": 110
             },
             {
-              "type": "fan",
-              "volleys": 2
+              "type": "charge",
+              "repeats": 2,
+              "speed": 300,
+              "distance": 340,
+              "windup": 0.7,
+              "trackTime": 0.5,
+              "recover": 0.3
+            },
+            {
+              "type": "summon",
+              "enemy": "fast",
+              "count": 8,
+              "distance": 40
             }
           ]
         },
         {
           "name": "Le brasier : tout brûle, ne t'arrête pas",
           "hpBelow": 0.33,
-          "speedMult": 1.25,
-          "pause": 0.8,
+          "speedMult": 1.35,
+          "pause": 0.45,
           "color": "#ff5a1a",
           "mechanic": {
             "type": "trail",
-            "spacing": 8,
-            "life": 5.5,
-            "radius": 8,
-            "damage": 18,
+            "spacing": 7,
+            "life": 7,
+            "radius": 9,
+            "damage": 22,
             "minSpeed": 140,
-            "zoneMult": 0.45
+            "zoneMult": 0.35
           },
           "tutorial": {
             "title": "LE BRASIER",
@@ -521,27 +549,90 @@
           "patterns": [
             {
               "type": "charge",
-              "repeats": 2,
-              "speed": 290,
-              "distance": 320,
-              "windup": 0.7,
-              "trackTime": 0.45
+              "repeats": 3,
+              "speed": 350,
+              "distance": 340,
+              "windup": 0.55,
+              "trackTime": 0.55,
+              "recover": 0.3
             },
             {
               "type": "spiral",
-              "duration": 2.2
+              "duration": 3,
+              "arms": 4,
+              "rate": 0.07,
+              "speed": 90
             },
             {
               "type": "rain",
-              "count": 8
+              "count": 14,
+              "spread": 120
             },
             {
               "type": "charge",
-              "repeats": 1,
-              "speed": 290,
-              "distance": 320,
-              "windup": 0.7,
-              "trackTime": 0.45
+              "repeats": 2,
+              "speed": 350,
+              "distance": 340,
+              "windup": 0.55,
+              "trackTime": 0.55,
+              "recover": 0.3
+            },
+            {
+              "type": "fan",
+              "count": 9,
+              "spread": 90,
+              "volleys": 4,
+              "volleyDelay": 0.25,
+              "speed": 130
+            }
+          ]
+        },
+        {
+          "name": "Le dernier souffle : il ne mourra pas seul",
+          "hpBelow": 0.12,
+          "speedMult": 1.6,
+          "pause": 0.25,
+          "color": "#fbf236",
+          "mechanic": {
+            "type": "trail",
+            "spacing": 7,
+            "life": 8,
+            "radius": 9,
+            "damage": 22,
+            "minSpeed": 140,
+            "zoneMult": 0.25
+          },
+          "patterns": [
+            {
+              "type": "charge",
+              "repeats": 4,
+              "speed": 380,
+              "distance": 340,
+              "windup": 0.45,
+              "trackTime": 0.5,
+              "recover": 0.3
+            },
+            {
+              "type": "spiral",
+              "duration": 3.5,
+              "arms": 5,
+              "rate": 0.06,
+              "spin": 2.8,
+              "speed": 95
+            },
+            {
+              "type": "ring",
+              "count": 24,
+              "gap": 2,
+              "waves": 4,
+              "waveDelay": 0.35,
+              "speed": 95
+            },
+            {
+              "type": "summon",
+              "enemy": "fast",
+              "count": 10,
+              "distance": 40
             }
           ]
         }
@@ -597,8 +688,8 @@
       "cendreux": {
         "name": "Cendreux",
         "behavior": "toOwner",
-        "hp": 30,
-        "speed": 34,
+        "hp": 55,
+        "speed": 46,
         "damage": 8,
         "radius": 6,
         "xp": 3,
