@@ -17,9 +17,9 @@
                    frappent pile sur un temps
      playerSpeed : multiplie la vitesse de la princesse
      trail       : traînée lumineuse derrière la princesse
-     healZones   : { first, every, radius, life, healPerSecond, minDist, maxDist }
-                   zones de soin qui apparaissent de temps en temps : rester
-                   dedans rend de la vie
+     healZones   : { first, everyMin, everyMax, count, warn, radius, heal, minDist, maxDist }
+                   zones de soin, comme les zones des boss : elles s'annoncent,
+                   puis éclatent ; être dedans à ce moment rend « heal » PV
      syncWave    : le chrono de la vague suit la musique (la vague finit avec
                    elle) ; la musique s'arrête pendant la pause et les choix
    Pendant un drop : tremblement et flash à chaque temps, glitch toutes les
@@ -45,8 +45,6 @@ G.frenzy = {
     this.bars = new Array(40).fill(0); // égaliseur du style néon
     this.heals = [];
     this.healTimer = null;
-    this.healShown = 0;
-    this.healShowTimer = 0;
   },
 
   /* La musique de la transe attend pendant la pause, les choix de carte… */
@@ -195,7 +193,10 @@ G.frenzy = {
     }
   },
 
-  /* ---------- Zones de soin ---------- */
+  /* ---------- Zones de soin ----------
+     Comme les zones de dégâts des boss : un cercle vert s'annonce et se remplit
+     pendant « warn » secondes, puis éclate. La princesse dedans à ce moment-là
+     regagne « heal » PV. Il en tombe de temps en temps, à des endroits au hasard. */
 
   updateHeals(dt, game) {
     const H = this.cfg.healZones;
@@ -204,65 +205,79 @@ G.frenzy = {
     if (this.healTimer === null) this.healTimer = H.first;
     this.healTimer -= dt;
     if (this.healTimer <= 0) {
-      this.healTimer = H.every;
+      this.healTimer = H.everyMin + Math.random() * (H.everyMax - H.everyMin);
       const a = game.arena;
-      const ang = Math.random() * Math.PI * 2;
-      const d = H.minDist + Math.random() * (H.maxDist - H.minDist);
-      this.heals.push({
-        x: G.math.clamp(p.x + Math.cos(ang) * d, 24, a.width - 24),
-        y: G.math.clamp(p.y + Math.sin(ang) * d, 24, a.height - 24),
-        t: 0,
-      });
+      for (let i = 0; i < H.count; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const d = H.minDist + Math.random() * (H.maxDist - H.minDist);
+        this.heals.push({
+          x: G.math.clamp(p.x + Math.cos(ang) * d, 24, a.width - 24),
+          y: G.math.clamp(p.y + Math.sin(ang) * d, 24, a.height - 24),
+          t: 0,
+          done: false,
+        });
+      }
     }
     for (let i = this.heals.length - 1; i >= 0; i--) {
       const z = this.heals[i];
       z.t += dt;
-      if (z.t >= H.life) { this.heals.splice(i, 1); continue; }
-      if (Math.hypot(p.x - z.x, p.y - z.y) <= H.radius && p.hp < p.maxHp) {
-        const before = p.hp;
-        p.heal(H.healPerSecond * dt);
-        this.healShown += p.hp - before;
+      if (!z.done && z.t >= H.warn) {
+        z.done = true;
+        game.effects.burst(z.x, z.y, '#39ff88', 14);
+        if (Math.hypot(p.x - z.x, p.y - z.y) <= H.radius + p.radius * 0.5) {
+          const before = p.hp;
+          p.heal(H.heal);
+          const got = Math.round(p.hp - before);
+          if (got > 0) game.effects.damageNumber(p.x - 6, p.y - 30, `+${got}`, '#39ff88');
+        }
       }
-    }
-    this.healShowTimer -= dt;
-    if (this.healShowTimer <= 0 && this.healShown >= 1) {
-      this.healShowTimer = 0.5;
-      game.effects.damageNumber(p.x - 6, p.y - 30, `+${Math.floor(this.healShown)}`, '#39ff88');
-      this.healShown = 0;
+      if (z.t >= H.warn + 0.35) this.heals.splice(i, 1);
     }
   },
 
   drawHeals(ctx) {
     const H = this.cfg.healZones;
     if (!H) return;
-    const t = performance.now() / 1000;
-    for (const z of this.heals) {
-      const left = H.life - z.t;
-      const appear = Math.min(1, z.t / 0.3);
-      const fading = left < 1.5 && Math.floor(left * 8) % 2 === 0; // clignote avant de disparaître
-      const r = Math.round(H.radius * appear);
-      const x = Math.round(z.x);
-      const y = Math.round(z.y);
-      ctx.globalAlpha = 0.18 + 0.08 * Math.sin(t * 6);
-      ctx.fillStyle = '#39ff88';
+    const disc = (x, y, r) => {
       for (let dy = -r; dy <= r; dy += 2) {
-        const w = Math.round(Math.sqrt(r * r - dy * dy));
+        const w = Math.round(Math.sqrt(Math.max(0, r * r - dy * dy)));
         ctx.fillRect(x - w, y + dy, w * 2, 2);
       }
-      // Anneau qui tourne + croix au centre.
-      ctx.globalAlpha = fading ? 0.35 : 1;
-      for (let i = 0; i < 28; i++) {
-        const a = (i / 28) * Math.PI * 2 + t * 1.5;
-        ctx.fillStyle = i % 2 ? '#39ff88' : '#b8ffd4';
-        ctx.fillRect(Math.round(x + Math.cos(a) * r), Math.round(y + Math.sin(a) * r), 2, 2);
+    };
+    for (const z of this.heals) {
+      const x = Math.round(z.x);
+      const y = Math.round(z.y);
+      const r = H.radius;
+      if (z.done) { // éclat vert
+        ctx.globalAlpha = 0.7 * (1 - (z.t - H.warn) / 0.35);
+        ctx.fillStyle = '#b8ffd4';
+        disc(x, y, r);
+        continue;
       }
-      const bob = Math.round(Math.sin(t * 4) * 2);
-      ctx.fillStyle = '#b8ffd4';
-      ctx.fillRect(x - 1, y - 6 + bob, 3, 9);
-      ctx.fillRect(x - 4, y - 3 + bob, 9, 3);
+      const k = Math.min(1, z.t / H.warn);
+      // Fond vert léger + disque qui se remplit (par paliers de 2 px).
       ctx.fillStyle = '#39ff88';
-      ctx.fillRect(x, y - 5 + bob, 1, 7);
-      ctx.fillRect(x - 3, y - 2 + bob, 7, 1);
+      ctx.globalAlpha = 0.2;
+      disc(x, y, r);
+      ctx.globalAlpha = 0.45;
+      const fill = Math.round((r * k) / 2) * 2;
+      if (fill > 0) disc(x, y, fill);
+      // Bord qui clignote de plus en plus vite.
+      const blink = Math.floor(z.t * (6 + k * 18)) % 2 === 0;
+      ctx.globalAlpha = blink ? 1 : 0.55;
+      ctx.fillStyle = '#b8ffd4';
+      for (let i = 0; i < 32; i++) {
+        const a = (i / 32) * Math.PI * 2;
+        ctx.fillRect(Math.round(x + Math.cos(a) * r), Math.round(y + Math.sin(a) * r), 1, 1);
+      }
+      // Croix au centre.
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = '#b8ffd4';
+      ctx.fillRect(x - 1, y - 5, 3, 9);
+      ctx.fillRect(x - 4, y - 2, 9, 3);
+      ctx.fillStyle = '#39ff88';
+      ctx.fillRect(x, y - 4, 1, 7);
+      ctx.fillRect(x - 3, y - 1, 7, 1);
     }
     ctx.globalAlpha = 1;
   },

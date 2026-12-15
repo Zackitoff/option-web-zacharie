@@ -152,13 +152,15 @@
     "trail": true,
     "syncWave": true,
     "healZones": {
-      "first": 12,
-      "every": 13,
-      "radius": 18,
-      "life": 7,
-      "healPerSecond": 12,
-      "minDist": 60,
-      "maxDist": 130
+      "first": 8,
+      "everyMin": 6,
+      "everyMax": 10,
+      "count": 2,
+      "warn": 1.6,
+      "radius": 20,
+      "heal": 20,
+      "minDist": 30,
+      "maxDist": 120
     }
   },
   "waves": {
