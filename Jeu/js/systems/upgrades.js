@@ -13,6 +13,7 @@ G.upgrades = {
     const cfg = G.CONFIG.levelUp;
     const w = cfg.weights;
     const pool = [];
+    const step = this.weaponStep;
 
     for (const id in G.CONFIG.weapons) {
       const wc = G.CONFIG.weapons[id];
@@ -24,7 +25,7 @@ G.upgrades = {
       } else if (!owned.isMaxed) {
         pool.push({
           kind: 'weapon', id, weight: w.weapon, title: wc.name, desc: owned.nextUpgradeDesc, color: wc.color, icon: wc.icon,
-          tag: `Niv. ${owned.level} → ${owned.level + 1}`,
+          tag: `Niv. ${owned.level} → ${Math.min(owned.maxLevel, owned.level + step)}`,
         });
       }
     }
@@ -59,10 +60,19 @@ G.upgrades = {
     return result;
   },
 
+  /* Niveaux gagnés par carte d'arme (2 au niveau 5 bonus : frenzy.weaponStep). */
+  get weaponStep() {
+    return (G.CONFIG.frenzy && G.CONFIG.frenzy.weaponStep) || 1;
+  },
+
   apply(player, choice) {
     switch (choice.kind) {
       case 'unlock': player.addWeapon(choice.id); break;
-      case 'weapon': player.getWeapon(choice.id).levelUp(); break;
+      case 'weapon': {
+        const w = player.getWeapon(choice.id);
+        for (let i = 0; i < this.weaponStep && !w.isMaxed; i++) w.levelUp();
+        break;
+      }
       case 'stat': player.applyStat(choice.id); break;
       case 'heal': player.heal(G.CONFIG.levelUp.healAmount); break;
       default: break;

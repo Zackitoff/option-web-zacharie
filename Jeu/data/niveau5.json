@@ -161,7 +161,8 @@
       "heal": 20,
       "minDist": 30,
       "maxDist": 120
-    }
+    },
+    "weaponStep": 2
   },
   "waves": {
     "bossPhaseSpawnMultiplier": 0.5,

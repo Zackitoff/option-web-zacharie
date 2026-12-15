@@ -17,6 +17,7 @@
                    frappent pile sur un temps
      playerSpeed : multiplie la vitesse de la princesse
      trail       : traînée lumineuse derrière la princesse
+     weaponStep  : niveaux gagnés par carte d'arme (au lieu de 1)
      healZones   : { first, everyMin, everyMax, count, warn, radius, heal, minDist, maxDist }
                    zones de soin, comme les zones des boss : elles s'annoncent,
                    puis éclatent ; être dedans à ce moment rend « heal » PV
