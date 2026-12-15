@@ -128,6 +128,16 @@ G.audio = {
     this.duck = on;
   },
 
+  /* Met le morceau en cours en attente (il reprend où il en était), ex. la
+     musique du niveau 5 pendant la pause, pour qu'elle reste calée sur la vague. */
+  setHold(on) {
+    if (on === !!this.hold) return;
+    this.hold = on;
+    const t = this.tracks[this.current];
+    if (on && t && !t.el.paused) t.el.pause();
+    if (!on) this.refresh();
+  },
+
   toggleMute() {
     this.muted = !this.muted;
     try {
@@ -139,7 +149,7 @@ G.audio = {
 
   /* Lance le morceau voulu s'il est arrêté (après le déblocage du son). */
   refresh() {
-    if (!this.unlocked || this.muted || !this.current) return;
+    if (!this.unlocked || this.muted || !this.current || this.hold) return;
     if (G.sfx && G.sfx.unlock) G.sfx.unlock(); // la musique passe par le contexte audio
     const t = this.tracks[this.current];
     if (t.el.paused && !t.ended) {
@@ -156,7 +166,7 @@ G.audio = {
     if (G.input.anyPadButton && G.input.anyPadButton()) this.unlockFromPad();
     // Le morceau voulu est arrêté alors qu'il devrait jouer (lecture refusée) : on relance.
     const cur = this.tracks[this.current];
-    if (cur && this.unlocked && !this.muted && cur.el.paused && !cur.ended) {
+    if (cur && this.unlocked && !this.muted && !this.hold && cur.el.paused && !cur.ended) {
       cur.retry = (cur.retry || 0) - dt;
       if (cur.retry <= 0) this.refresh();
     }

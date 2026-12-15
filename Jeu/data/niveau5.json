@@ -150,14 +150,23 @@
     },
     "playerSpeed": 1.6,
     "trail": true,
-    "healPerKill": 1
+    "syncWave": true,
+    "healZones": {
+      "first": 12,
+      "every": 13,
+      "radius": 18,
+      "life": 7,
+      "healPerSecond": 12,
+      "minDist": 60,
+      "maxDist": 130
+    }
   },
   "waves": {
     "bossPhaseSpawnMultiplier": 0.5,
     "list": [
       {
         "title": "Surcharge néon",
-        "duration": 155.3,
+        "duration": 155.5,
         "maxAlive": 200,
         "scale": {
           "hp": 1.3,

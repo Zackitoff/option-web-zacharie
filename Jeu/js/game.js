@@ -342,7 +342,6 @@ G.Game = class {
     this.orbs.spawn(enemy.x, enemy.y, enemy.xp);
     this.potions.onEnemyKilled(enemy, this);
     G.hardcore.onKill(enemy, this);
-    G.frenzy.onKill(this); // niveau 5 : chaque ennemi tué rend un peu de vie
   }
 
   /* Explication d'une phase de boss (js/ui/bossTutorial.js) : demandée par le boss,
@@ -485,6 +484,7 @@ G.Game = class {
     if (G.CONFIG.audio.muteKeys.some((k) => G.input.wasPressed(k))) this.toggleMusic();
     G.audio.setMusic(this.musicKey());
     G.audio.setDuck(this.state === 'paused' || this.state === 'levelup' || this.state === 'tutorial');
+    G.audio.setHold(G.frenzy.holdMusic(this)); // niveau 5 : la musique attend avec la vague
     G.audio.update(dt);
     this.ambience.update(dt); // l'ambiance continue même sur l'écran de défaite / victoire
 

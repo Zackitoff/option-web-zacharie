@@ -17,7 +17,11 @@
                    frappent pile sur un temps
      playerSpeed : multiplie la vitesse de la princesse
      trail       : traînée lumineuse derrière la princesse
-     healPerKill : PV rendus à la princesse pour chaque ennemi tué
+     healZones   : { first, every, radius, life, healPerSecond, minDist, maxDist }
+                   zones de soin qui apparaissent de temps en temps : rester
+                   dedans rend de la vie
+     syncWave    : le chrono de la vague suit la musique (la vague finit avec
+                   elle) ; la musique s'arrête pendant la pause et les choix
    Pendant un drop : tremblement et flash à chaque temps, glitch toutes les
    2 mesures ; juste avant un drop : montée (tremblements de plus en plus forts).
    Le rythme suit la position réelle de la musique (ou une horloge interne
@@ -39,6 +43,16 @@ G.frenzy = {
     this.trail = [];
     this.trailTimer = 0;
     this.bars = new Array(40).fill(0); // égaliseur du style néon
+    this.heals = [];
+    this.healTimer = null;
+    this.healShown = 0;
+    this.healShowTimer = 0;
+  },
+
+  /* La musique de la transe attend pendant la pause, les choix de carte… */
+  holdMusic(game) {
+    const c = this.cfg;
+    return !!(c && c.syncWave && G.audio.current === c.music && ['paused', 'levelup', 'tutorial'].includes(game.state));
   },
 
   get cfg() {
@@ -84,11 +98,14 @@ G.frenzy = {
     for (let i = 0; i < this.bars.length; i++) this.bars[i] = Math.max(0, this.bars[i] - dt * 3);
     if (!this.on) {
       this.lasers.length = 0;
+      this.heals.length = 0;
       return;
     }
     const s = this.songTime(dt);
     const P = 60 / c.bpm;
+    if (c.syncWave && w.state === 'fight') w.time = s; // la vague finit avec la musique
     this.updateTrail(dt, game);
+    this.updateHeals(dt, game);
     this.updateLasers(s, P, game);
 
     const beat = Math.floor((s - c.offset) / P);
@@ -138,12 +155,6 @@ G.frenzy = {
     }
   },
 
-  /* Un ennemi est mort pendant la transe : la princesse regagne healPerKill PV. */
-  onKill(game) {
-    const c = this.cfg;
-    if (c && c.healPerKill && this.on) game.player.heal(c.healPerKill);
-  },
-
   /* ---------- Lasers (style néon) ---------- */
 
   /* Prépare des rayons : ils clignotent pendant warnBeats temps, puis frappent. */
@@ -182,6 +193,78 @@ G.frenzy = {
         if (d <= L.width / 2 + p.radius * 0.5) p.takeDamage(L.damage, game);
       }
     }
+  },
+
+  /* ---------- Zones de soin ---------- */
+
+  updateHeals(dt, game) {
+    const H = this.cfg.healZones;
+    if (!H) return;
+    const p = game.player;
+    if (this.healTimer === null) this.healTimer = H.first;
+    this.healTimer -= dt;
+    if (this.healTimer <= 0) {
+      this.healTimer = H.every;
+      const a = game.arena;
+      const ang = Math.random() * Math.PI * 2;
+      const d = H.minDist + Math.random() * (H.maxDist - H.minDist);
+      this.heals.push({
+        x: G.math.clamp(p.x + Math.cos(ang) * d, 24, a.width - 24),
+        y: G.math.clamp(p.y + Math.sin(ang) * d, 24, a.height - 24),
+        t: 0,
+      });
+    }
+    for (let i = this.heals.length - 1; i >= 0; i--) {
+      const z = this.heals[i];
+      z.t += dt;
+      if (z.t >= H.life) { this.heals.splice(i, 1); continue; }
+      if (Math.hypot(p.x - z.x, p.y - z.y) <= H.radius && p.hp < p.maxHp) {
+        const before = p.hp;
+        p.heal(H.healPerSecond * dt);
+        this.healShown += p.hp - before;
+      }
+    }
+    this.healShowTimer -= dt;
+    if (this.healShowTimer <= 0 && this.healShown >= 1) {
+      this.healShowTimer = 0.5;
+      game.effects.damageNumber(p.x - 6, p.y - 30, `+${Math.floor(this.healShown)}`, '#39ff88');
+      this.healShown = 0;
+    }
+  },
+
+  drawHeals(ctx) {
+    const H = this.cfg.healZones;
+    if (!H) return;
+    const t = performance.now() / 1000;
+    for (const z of this.heals) {
+      const left = H.life - z.t;
+      const appear = Math.min(1, z.t / 0.3);
+      const fading = left < 1.5 && Math.floor(left * 8) % 2 === 0; // clignote avant de disparaître
+      const r = Math.round(H.radius * appear);
+      const x = Math.round(z.x);
+      const y = Math.round(z.y);
+      ctx.globalAlpha = 0.18 + 0.08 * Math.sin(t * 6);
+      ctx.fillStyle = '#39ff88';
+      for (let dy = -r; dy <= r; dy += 2) {
+        const w = Math.round(Math.sqrt(r * r - dy * dy));
+        ctx.fillRect(x - w, y + dy, w * 2, 2);
+      }
+      // Anneau qui tourne + croix au centre.
+      ctx.globalAlpha = fading ? 0.35 : 1;
+      for (let i = 0; i < 28; i++) {
+        const a = (i / 28) * Math.PI * 2 + t * 1.5;
+        ctx.fillStyle = i % 2 ? '#39ff88' : '#b8ffd4';
+        ctx.fillRect(Math.round(x + Math.cos(a) * r), Math.round(y + Math.sin(a) * r), 2, 2);
+      }
+      const bob = Math.round(Math.sin(t * 4) * 2);
+      ctx.fillStyle = '#b8ffd4';
+      ctx.fillRect(x - 1, y - 6 + bob, 3, 9);
+      ctx.fillRect(x - 4, y - 3 + bob, 9, 3);
+      ctx.fillStyle = '#39ff88';
+      ctx.fillRect(x, y - 5 + bob, 1, 7);
+      ctx.fillRect(x - 3, y - 2 + bob, 7, 1);
+    }
+    ctx.globalAlpha = 1;
   },
 
   /* ---------- Traînée lumineuse de la princesse ---------- */
@@ -223,8 +306,10 @@ G.frenzy = {
 
   /* ---------- Dessin dans le monde (sous les personnages) ---------- */
   drawWorld(ctx, game) {
-    if (!this.on || game.state !== 'playing') return;
+    if (!this.on) return;
     const c = this.cfg;
+    this.drawHeals(ctx);
+    if (game.state !== 'playing') return;
     // Traînée : silhouettes lumineuses qui s'effacent.
     if (c.trail) {
       const s = game.player.cfg.sprite;
