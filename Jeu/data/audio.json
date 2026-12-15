@@ -13,6 +13,10 @@
     "wave3": "assets/music/manche3.mp3",
     "boss": "assets/music/boss.mp3",
     "n4_brasier": "assets/music/n4_brasier.mp3",
+    "n5_neon": {
+      "file": "assets/music/n5_neon.mp3",
+      "loop": false
+    },
     "waveClear": {
       "file": "assets/music/vague_reussie.mp3",
       "loop": false

@@ -12,7 +12,7 @@ G.Player = class {
     // Statistiques (modifiées plus tard par les améliorations).
     this.maxHp = c.maxHp;
     this.hp = c.maxHp;
-    this.speed = c.speed;
+    this.speed = c.speed * ((G.CONFIG.frenzy && G.CONFIG.frenzy.playerSpeed) || 1); // niveau 5 : tout va vite
     this.defense = c.defense;
     this.pickupRadius = c.pickupRadius;
     this.damageMultiplier = c.damageMultiplier;

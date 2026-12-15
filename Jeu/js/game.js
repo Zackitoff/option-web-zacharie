@@ -584,7 +584,7 @@ G.Game = class {
   musicKey() {
     if (this.state === 'menu' || this.state === 'altar') return 'menu';
     // Intro : la musique du menu continue jusqu'au début de la vague 1.
-    if (this.state === 'story' && this.cutscene && !this.cutscene.boss) return 'menu';
+    if (this.state === 'story' && this.cutscene && !this.cutscene.boss && this.waves.state !== 'done') return 'menu';
     const w = this.waves;
     const lastWave = w.index + 1 >= w.count;
     // Victoire : dès que le dernier boss tombe, et jusqu'à l'écran de fin.
@@ -711,6 +711,7 @@ G.Game = class {
     if (brain) brain.drawBelow(ctx, this); // dalles de lumière (point faible du roi)
     this.renderAlpha = alpha; // pour les armes qui suivent la position interpolée du joueur
     for (const w of this.player.weapons) if (w.drawBelow) w.drawBelow(ctx, this);
+    G.frenzy.drawWorld(ctx, this); // lasers et traînée néon (sous les personnages)
     this.drawEntities(ctx, alpha);
     this.drawFallenBoss(ctx, alpha);
     this.projectiles.draw(ctx, alpha, this);

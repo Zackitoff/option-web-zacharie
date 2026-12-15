@@ -80,8 +80,9 @@ G.WaveManager = class {
         if (this.timer <= 0) {
           if (this.index + 1 < this.count) this.startWave(this.index + 1);
           else {
+            // Dernière vague sans boss (ex. niveau 5) : cinématique de fin s'il y en a une.
             this.state = 'done';
-            this.game.onVictory();
+            this.game.startEnding(null);
           }
         }
         break;

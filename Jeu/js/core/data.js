@@ -21,6 +21,7 @@ G.data = {
     level2: 'data/niveau2.json', // niveau 2 : seulement ce qui change (voir js/core/levels.js)
     level3: 'data/niveau3.json', // niveau 3 : le sanctuaire du trône
     level4: 'data/niveau4.json', // niveau 4 : la forêt en flammes (mode ultra)
+    level5: 'data/niveau5.json', // niveau 5 bonus : néon (une vague calée sur la musique)
   },
 
   async load() {
@@ -56,7 +57,7 @@ G.data = {
     C.audio = d.audio;
     C.story = d.story;
     G.ASSETS = d.assets;
-    G.levels.init([d.level2, d.level3, d.level4]);
+    G.levels.init([d.level2, d.level3, d.level4, d.level5]);
   },
 
   /* Message affiché à la place du jeu si les données ne se chargent pas. */
