@@ -17,6 +17,7 @@
                    frappent pile sur un temps
      playerSpeed : multiplie la vitesse de la princesse
      trail       : traînée lumineuse derrière la princesse
+     healPerKill : PV rendus à la princesse pour chaque ennemi tué
    Pendant un drop : tremblement et flash à chaque temps, glitch toutes les
    2 mesures ; juste avant un drop : montée (tremblements de plus en plus forts).
    Le rythme suit la position réelle de la musique (ou une horloge interne
@@ -135,6 +136,12 @@ G.frenzy = {
       if (bar) this.pulse = 0.35; // passage calme : un battement sourd par mesure
       if (c.lasers && c.lasers.calmEveryBeats && beat % c.lasers.calmEveryBeats === 0) this.queueLasers(game, s, P, 1);
     }
+  },
+
+  /* Un ennemi est mort pendant la transe : la princesse regagne healPerKill PV. */
+  onKill(game) {
+    const c = this.cfg;
+    if (c && c.healPerKill && this.on) game.player.heal(c.healPerKill);
   },
 
   /* ---------- Lasers (style néon) ---------- */

@@ -342,6 +342,7 @@ G.Game = class {
     this.orbs.spawn(enemy.x, enemy.y, enemy.xp);
     this.potions.onEnemyKilled(enemy, this);
     G.hardcore.onKill(enemy, this);
+    G.frenzy.onKill(this); // niveau 5 : chaque ennemi tué rend un peu de vie
   }
 
   /* Explication d'une phase de boss (js/ui/bossTutorial.js) : demandée par le boss,

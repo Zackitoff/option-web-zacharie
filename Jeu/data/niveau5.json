@@ -149,7 +149,8 @@
       "calmEveryBeats": 8
     },
     "playerSpeed": 1.6,
-    "trail": true
+    "trail": true,
+    "healPerKill": 1
   },
   "waves": {
     "bossPhaseSpawnMultiplier": 0.5,
