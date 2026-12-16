@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Zackito — Homestudio</title>
+  <meta name="description" content="Portfolio interactif : musique, podcast, doublage.">
+  <meta name="theme-color" content="#120c15">
+  <link rel="icon" href="assets/images/logo.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <h1 class="sr-only">Homestudio — portfolio interactif</h1>
+
+  <!-- ===== Scène (calques générés depuis config.js) ===== -->
+  <main id="viewport" class="viewport" aria-label="Chambre homestudio : explore et clique sur les objets" inert>
+    <div id="scene" class="scene"></div>
+  </main>
+  <div class="vignette" aria-hidden="true"></div>
+
+  <!-- ===== HUD : logo + compteur d'easter eggs ===== -->
+  <div id="brand" class="brand" hidden></div>
+  <div id="eggs" class="eggs" hidden>
+    <svg viewBox="0 0 16 20" aria-hidden="true"><path d="M8 0C3.6 0 0 7.4 0 12a8 8 0 0 0 16 0C16 7.4 12.4 0 8 0z"/></svg>
+    <span class="sr-only">Easter eggs trouvés :</span>
+    <b id="egg-count">0/0</b>
+  </div>
+
+  <!-- ===== Lecteur audio ===== -->
+  <section id="player" class="player" aria-label="Lecteur audio">
+    <div class="player__disc" aria-hidden="true"></div>
+    <div class="player__main">
+      <p id="player-title" class="player__title">—</p>
+      <p id="player-sub" class="player__sub"></p>
+      <div class="player__row">
+        <input id="player-seek" class="player__seek" type="range" min="0" max="1000" step="1" value="0" aria-label="Position de lecture">
+        <span id="player-time" class="player__time">0:00 / 0:00</span>
+      </div>
+      <p id="player-status" class="player__status" role="status"></p>
+    </div>
+    <div class="player__controls">
+      <button id="player-prev" class="icon-btn" type="button" aria-label="Piste précédente">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg>
+      </button>
+      <button id="player-play" class="icon-btn icon-btn--main" type="button" aria-label="Lecture">
+        <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>
+        <svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>
+      </button>
+      <button id="player-next" class="icon-btn" type="button" aria-label="Piste suivante">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg>
+      </button>
+      <button id="player-close" class="icon-btn icon-btn--ghost" type="button" aria-label="Arrêter et fermer le lecteur">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.4 5 12 10.6 17.6 5 19 6.4 13.4 12l5.6 5.6-1.4 1.4-5.6-5.6L6.4 19 5 17.6 10.6 12 5 6.4z"/></svg>
+      </button>
+    </div>
+  </section>
+
+  <!-- ===== Overlay (vidéo / panneaux) ===== -->
+  <div id="overlay" class="overlay" hidden>
+    <div class="overlay__backdrop" data-close></div>
+    <div class="overlay__dialog" role="dialog" aria-modal="true" aria-labelledby="overlay-title">
+      <header class="overlay__head">
+        <h2 id="overlay-title" class="overlay__title"></h2>
+        <button class="icon-btn overlay__close" type="button" data-close aria-label="Fermer">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.4 5 12 10.6 17.6 5 19 6.4 13.4 12l5.6 5.6-1.4 1.4-5.6-5.6L6.4 19 5 17.6 10.6 12 5 6.4z"/></svg>
+        </button>
+      </header>
+      <div class="overlay__body"></div>
+    </div>
+  </div>
+
+  <!-- ===== Effets, notifications, curseur ===== -->
+  <div id="fx" class="fx" aria-hidden="true"></div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <div id="cursor" class="cursor" aria-hidden="true">
+    <span class="cursor__ring"><i></i></span>
+    <span class="cursor__dot"><i></i></span>
+  </div>
+
+  <!-- ===== Intro (débloque l'audio) ===== -->
+  <div id="intro" class="intro">
+    <div class="intro__card">
+      <p id="intro-kicker" class="intro__kicker">Homestudio</p>
+      <h2 id="intro-title" class="intro__title">Bienvenue dans ma chambre</h2>
+      <button id="intro-enter" class="intro__btn" type="button" autofocus>Clique pour entrer</button>
+      <p id="intro-hint" class="intro__hint">Bouge la souris pour explorer</p>
+    </div>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
