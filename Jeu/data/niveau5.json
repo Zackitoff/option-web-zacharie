@@ -172,9 +172,9 @@
   "race": {
     "endAt": 60.1,
     "view": 1.7,
-    "killsPerCard": 5,
-    "cardCostStep": 1,
-    "maxCards": 16,
+    "killsPerCard": 8,
+    "cardCostStep": 0,
+    "maxCards": 32,
     "shotsEvery": 3,
     "car": {
       "speed": 170,
