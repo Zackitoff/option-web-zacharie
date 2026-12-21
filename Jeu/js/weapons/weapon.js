@@ -13,10 +13,12 @@ G.registerWeapon = (id, WeaponClass) => {
 };
 
 /* Arme programmée et proposée dans le niveau en cours ?
-   (« fromLevel » dans weapons.json : niveau à partir duquel elle apparaît.) */
+   (« fromLevel » dans weapons.json : niveau à partir duquel elle apparaît ;
+   « frenzy.bannedWeapons » du niveau : armes jamais proposées, ex. niveau 5.) */
 G.weaponAvailable = (id) => {
   const wc = G.CONFIG.weapons[id];
-  return !!(G.weaponTypes[id] && wc && (wc.fromLevel || 1) <= G.levels.current);
+  const banned = (G.CONFIG.frenzy && G.CONFIG.frenzy.bannedWeapons) || [];
+  return !!(G.weaponTypes[id] && wc && (wc.fromLevel || 1) <= G.levels.current && !banned.includes(id));
 };
 
 G.Weapon = class {

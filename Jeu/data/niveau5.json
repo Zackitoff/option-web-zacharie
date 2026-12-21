@@ -167,7 +167,10 @@
       "every": 5,
       "heal": 1
     },
-    "randomCards": true
+    "randomCards": true,
+    "bannedWeapons": [
+      "forceField"
+    ]
   },
   "race": {
     "endAt": 60.1,
