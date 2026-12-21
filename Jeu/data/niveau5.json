@@ -173,7 +173,7 @@
     "shotsEvery": 3,
     "car": {
       "speed": 170,
-      "hitbox": 12
+      "hitbox": 9
     },
     "shot": {
       "every": 0.12,
