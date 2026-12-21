@@ -169,7 +169,7 @@
     }
   },
   "race": {
-    "endAt": 56.5,
+    "endAt": 60.1,
     "view": 1.7,
     "killsPerCard": 5,
     "cardCostStep": 1,
@@ -190,79 +190,79 @@
     "spawn": [
       {
         "from": 0,
-        "every": 0.6,
+        "every": 0.45,
         "batch": 1,
         "weights": {
           "basic": 3,
-          "fast": 2
+          "fast": 3
         }
       },
       {
         "from": 8,
-        "every": 0.6,
+        "every": 0.45,
         "batch": 2,
         "weights": {
           "basic": 3,
-          "fast": 3,
+          "fast": 4,
           "ranged": 2
         }
       },
       {
         "from": 28.34,
-        "every": 0.5,
+        "every": 0.36,
         "batch": 2,
         "weights": {
           "basic": 3,
-          "fast": 4,
+          "fast": 5,
           "ranged": 2,
           "tank": 1
         }
       },
       {
         "from": 44,
-        "every": 0.45,
-        "batch": 2,
+        "every": 0.5,
+        "batch": 3,
         "weights": {
           "basic": 3,
-          "fast": 4,
+          "fast": 5,
           "ranged": 3,
           "tank": 2
         }
       },
       {
         "from": 54.81,
-        "every": 0.8,
+        "every": 0.5,
         "batch": 1,
         "weights": {
-          "basic": 2,
-          "fast": 2
+          "basic": 3,
+          "fast": 3
         }
       }
     ],
     "enemies": {
       "basic": {
-        "hp": 12,
+        "hp": 8,
         "speed": 60,
-        "damage": 7
+        "damage": 4
       },
       "fast": {
-        "hp": 6,
+        "hp": 4,
         "speed": 110,
-        "damage": 5,
+        "damage": 3,
         "dive": true
       },
       "ranged": {
-        "hp": 16,
+        "hp": 10,
         "speed": 40,
-        "damage": 5,
+        "damage": 4,
         "shootEvery": 1.8,
         "shotSpeed": 95,
         "spread": 3
       },
       "tank": {
-        "hp": 50,
+        "hp": 35,
         "speed": 32,
-        "damage": 12
+        "damage": 8
       }
     },
     "formations": {
@@ -273,27 +273,27 @@
         {
           "type": "wall",
           "enemy": "basic",
-          "count": 9
+          "count": 11
         },
         {
           "type": "v",
           "enemy": "fast",
-          "count": 7
+          "count": 9
         },
         {
           "type": "snake",
           "enemy": "fast",
-          "count": 6
+          "count": 8
         },
         {
           "type": "turrets",
           "enemy": "ranged",
-          "count": 3
+          "count": 4
         },
         {
           "type": "wall",
           "enemy": "tank",
-          "count": 7
+          "count": 8
         }
       ]
     }

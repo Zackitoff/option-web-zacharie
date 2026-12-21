@@ -3,8 +3,9 @@
    Tant que la musique n'a pas atteint « endAt », le jeu est un tir vertical :
    la route néon défile, les ennemis descendent, la voiture tire toute seule.
    Tous les « killsPerCard » kills, une carte d'amélioration est gagnée ;
-   à l'atterrissage, on choisit toutes ces cartes, puis la vague de l'arène
-   continue au même endroit de la musique.
+   à l'atterrissage, ces cartes sont tirées au hasard et appliquées d'un coup
+   (pas d'écran de choix), et la vague de l'arène continue au même endroit de
+   la musique : avec endAt = début d'un drop, on atterrit en plein drop.
    Réglages : section « race » du niveau (data/niveau5.json).
      endAt        : instant de la musique (s) où la voiture atterrit
      view         : recul de la caméra pendant la course (1 = vue normale)
@@ -222,7 +223,7 @@ G.race = {
 
     if (s >= c.endAt - 3 && !this.warned) {
       this.warned = true;
-      game.showBanner('ATTERRISSAGE', `${this.cards} carte${this.cards > 1 ? 's' : ''} gagnée${this.cards > 1 ? 's' : ''}`);
+      game.showBanner('ATTERRISSAGE', `${this.cards} carte${this.cards > 1 ? 's' : ''} au hasard pour l'arène`);
     }
     if (s >= c.endAt && game.state === 'playing') this.land(game, s);
   },
@@ -321,14 +322,17 @@ G.race = {
     p.x = p.prevX = start.x;
     p.y = p.prevY = start.y;
     p.invuln = 1.5;
+    // Cartes tirées au hasard et appliquées tout de suite : pas d'écran de choix,
+    // le drop de l'arène tombe dès l'atterrissage.
     for (let i = 0; i < this.cards; i++) {
+      const choices = G.upgrades.buildChoices(p).filter((x) => x.kind !== 'heal');
+      if (!choices.length) break; // tout est au maximum
+      G.upgrades.apply(p, choices[Math.floor(Math.random() * choices.length)]);
       p.level++;
-      p.pendingLevelUps++;
       p.xpToNext = p.xpRequired(p.level);
     }
     game.camera.shake(4, 0.4);
     game.effects.burst(p.x, p.y, '#00e5ff', 20);
-    game.showBanner('VAGUE 1', w.wave.title);
   },
 
   /* Debug (touche « phase suivante ») : la musique saute à l'atterrissage. */
