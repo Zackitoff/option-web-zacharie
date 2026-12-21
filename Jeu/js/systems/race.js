@@ -17,6 +17,12 @@
      enemies      : { type: { hp, speed, damage, dive, shootEvery, shotSpeed } }
                     sprite et taille : ceux du type d'ennemi (data/enemies.json)
      scroll, dropScroll : vitesse du défilement (calme / pendant un drop)
+     formations   : { from, everyBars, dropEveryBars, list } : sur le temps fort,
+                    une formation (à tour de rôle) arrive en plus :
+                    wall  = mur d'ennemis avec un trou (passe dedans ou perce-le),
+                    v     = V de moucherons, snake = file qui serpente,
+                    turrets = tireurs alignés ; chacune : { type, enemy, count }
+     enemies.*.spread : tirs en éventail (3 = un tir droit + 2 en biais)
    Tout se dessine en coordonnées d'écran : la route ne dépend pas de l'arène.
    ========================================================================== */
 G.race = {
@@ -47,6 +53,7 @@ G.race = {
     this.frame = 0;
     this.car = null;
     this.warned = false;
+    this.formation = -1; // la suivante sera la 1re de la liste
     if (!this.active) return;
     game.waves.state = 'race';
     game.viewFactor = this.cfg.view;
@@ -93,6 +100,15 @@ G.race = {
       this.beat = beat;
       this.pulse = this.drop ? 1 : (beat % 4 === 0 ? 0.5 : 0.15);
       if (this.drop) game.camera.shake(beat % 4 === 0 ? 2 : 1, 0.08);
+      // Formations sur le premier temps de la mesure (plus souvent pendant un drop).
+      const F = c.formations;
+      if (F && beat % 4 === 0 && s >= F.from && s < c.endAt - 3) {
+        const every = this.drop ? F.dropEveryBars : F.everyBars;
+        if ((beat / 4) % every === 0) {
+          this.formation = ((this.formation || 0) + 1) % F.list.length;
+          this.spawnFormation(F.list[this.formation], this.dims(game));
+        }
+      }
     }
     if (this.drop && dropIndex !== this.lastDrop) {
       this.lastDrop = dropIndex;
@@ -161,8 +177,10 @@ G.race = {
       e.t += dt;
       e.hurt = Math.max(0, e.hurt - dt);
       e.y += e.speed * k * dt * (this.drop ? 1.25 : 1);
-      if (e.def.dive && e.y > d.horizon + 20) e.u += G.math.clamp(carU - e.u, -1, 1) * dt * 1.4;
-      e.u += Math.sin(e.t * 2 + e.phase) * dt * 0.15;
+      if (e.def.dive && !e.exact && e.y > d.horizon + 20) e.u += G.math.clamp(carU - e.u, -1, 1) * dt * 1.4;
+      if (e.snake) e.u += Math.cos(e.t * 3) * dt * 0.9; // la file ondule
+      else if (!e.exact) e.u += Math.sin(e.t * 2 + e.phase) * dt * 0.15;
+      e.u = G.math.clamp(e.u, -0.95, 0.95);
       e.x = d.cx + e.u * this.halfAt(d, e.y);
       if (e.def.shootEvery) {
         e.shootTimer -= dt;
@@ -170,7 +188,11 @@ G.race = {
           e.shootTimer = e.def.shootEvery;
           const a = Math.atan2(car.y - e.y, car.x - e.x);
           const v = e.def.shotSpeed * k;
-          this.enemyShots.push({ x: e.x, y: e.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, dmg: e.def.damage });
+          const n = this.drop ? (e.def.spread || 1) : 1; // en éventail pendant les drops
+          for (let j = 0; j < n; j++) {
+            const aj = a + (j - (n - 1) / 2) * 0.3;
+            this.enemyShots.push({ x: e.x, y: e.y, vx: Math.cos(aj) * v, vy: Math.sin(aj) * v, dmg: e.def.damage });
+          }
         }
       }
       // Contact avec la voiture : dégâts, et l'ennemi explose.
@@ -211,15 +233,42 @@ G.race = {
     return this.car;
   },
 
-  spawn(type, d, u, y) {
+  /* exact : même vitesse pour tous et pas de zigzag (formations bien alignées). */
+  spawn(type, d, u, y, exact = false) {
     const def = this.cfg.enemies[type];
     const t = G.CONFIG.enemies.types[type];
-    if (!def || !t) return;
-    this.enemies.push({
-      type, def, u, y, x: d.cx + u * this.halfAt(d, y),
-      hp: def.hp, r: t.radius + 2, speed: def.speed * (0.85 + Math.random() * 0.3),
-      t: 0, phase: Math.random() * 6, hurt: 0, shootTimer: (def.shootEvery || 0) * Math.random(), sprite: t.sprite,
-    });
+    if (!def || !t) return null;
+    const e = {
+      type, def, u, y, x: d.cx + u * this.halfAt(d, y), exact,
+      hp: def.hp, r: t.radius + 2, speed: def.speed * (exact ? 1 : 0.85 + Math.random() * 0.3),
+      t: 0, phase: Math.random() * 6, hurt: 0, shootTimer: (def.shootEvery || 0) * (0.4 + Math.random() * 0.6), sprite: t.sprite,
+    };
+    this.enemies.push(e);
+    return e;
+  },
+
+  /* Une formation entière, juste au-dessus de l'horizon. */
+  spawnFormation(f, d) {
+    const y0 = d.horizon - 10;
+    const n = f.count;
+    if (f.type === 'wall') { // mur avec un trou de 2 places
+      const gap = 1 + Math.floor(Math.random() * (n - 3));
+      for (let i = 0; i < n; i++) {
+        if (i === gap || i === gap + 1) continue;
+        this.spawn(f.enemy, d, -0.9 + (1.8 * i) / (n - 1), y0, true);
+      }
+    } else if (f.type === 'v') {
+      const mid = (n - 1) / 2;
+      for (let i = 0; i < n; i++) this.spawn(f.enemy, d, (i - mid) * 0.22, y0 - Math.abs(i - mid) * 10, true);
+    } else if (f.type === 'snake') { // file qui serpente : chacun part un peu plus haut
+      const u = Math.random() * 1.2 - 0.6;
+      for (let i = 0; i < n; i++) {
+        const e = this.spawn(f.enemy, d, u, y0 - i * 12, true);
+        if (e) e.snake = true;
+      }
+    } else if (f.type === 'turrets') {
+      for (let i = 0; i < n; i++) this.spawn(f.enemy, d, -0.75 + (1.5 * i) / Math.max(1, n - 1), y0, true);
+    }
   },
 
   onKill(e, game) {
