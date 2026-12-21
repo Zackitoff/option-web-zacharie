@@ -18,6 +18,8 @@
      playerSpeed : multiplie la vitesse de la princesse
      trail       : traînée lumineuse derrière la princesse
      weaponStep  : niveaux gagnés par carte d'arme (au lieu de 1)
+     randomCards : à chaque niveau gagné, une carte au hasard est appliquée
+                   tout de suite (pas d'écran de choix, la musique continue)
      killHeal    : { every, heal } : « heal » PV tous les « every » ennemis tués
                    (course comprise), pendant tout le niveau
      healZones   : { first, everyMin, everyMax, count, warn, radius, heal, minDist, maxDist }

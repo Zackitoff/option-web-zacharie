@@ -365,6 +365,16 @@ G.Game = class {
   /* Ouvre l'écran de choix ; s'enchaîne s'il y a plusieurs niveaux gagnés d'un coup. */
   openLevelUp() {
     const p = this.player;
+    // Niveau 5 (frenzy.randomCards) : carte au hasard, sans écran ni pause de la musique.
+    if (G.CONFIG.frenzy && G.CONFIG.frenzy.randomCards) {
+      while (p.pendingLevelUps > 0) {
+        const c = G.upgrades.applyRandom(p);
+        p.pendingLevelUps--;
+        if (c) this.effects.burst(p.x, p.y - 8, c.color || '#fff23a', 12);
+      }
+      G.sfx.play('levelUp');
+      return;
+    }
     const choices = G.upgrades.buildChoices(p);
     // Plus rien à améliorer (et pas de carte Soin, ex. mode ultra) : pas d'écran
     // vide qui bloquerait la partie, on passe simplement ces niveaux.

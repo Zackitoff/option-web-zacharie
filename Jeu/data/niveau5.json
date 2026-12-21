@@ -166,7 +166,8 @@
     "killHeal": {
       "every": 5,
       "heal": 1
-    }
+    },
+    "randomCards": true
   },
   "race": {
     "endAt": 60.1,

@@ -65,6 +65,18 @@ G.upgrades = {
     return (G.CONFIG.frenzy && G.CONFIG.frenzy.weaponStep) || 1;
   },
 
+  /* Carte tirée au hasard et appliquée tout de suite (sans écran de choix).
+     La carte Soin seulement s'il n'y a plus rien d'autre. Renvoie la carte, ou null. */
+  applyRandom(player) {
+    const all = this.buildChoices(player);
+    const pool = all.filter((x) => x.kind !== 'heal');
+    const list = pool.length ? pool : all;
+    if (!list.length) return null;
+    const choice = list[Math.floor(Math.random() * list.length)];
+    this.apply(player, choice);
+    return choice;
+  },
+
   apply(player, choice) {
     switch (choice.kind) {
       case 'unlock': player.addWeapon(choice.id); break;

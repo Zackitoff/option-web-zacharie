@@ -325,9 +325,7 @@ G.race = {
     // Cartes tirées au hasard et appliquées tout de suite : pas d'écran de choix,
     // le drop de l'arène tombe dès l'atterrissage.
     for (let i = 0; i < this.cards; i++) {
-      const choices = G.upgrades.buildChoices(p).filter((x) => x.kind !== 'heal');
-      if (!choices.length) break; // tout est au maximum
-      G.upgrades.apply(p, choices[Math.floor(Math.random() * choices.length)]);
+      if (!G.upgrades.applyRandom(p)) break; // tout est au maximum
       p.level++;
       p.xpToNext = p.xpRequired(p.level);
     }
