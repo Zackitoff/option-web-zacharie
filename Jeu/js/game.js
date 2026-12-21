@@ -59,6 +59,7 @@ G.Game = class {
       menu: () => this.goToMenu(),
     }, () => this.resume());
     this.endScreen = new G.Screen('screen-end', {
+      next: () => this.playNextLevel(),
       replay: () => this.startGame(),
       // Niveau suivant tout juste débloqué : le menu le propose directement.
       menu: () => (this.justUnlocked ? this.setLevel(this.justUnlocked) : this.goToMenu()),
@@ -107,6 +108,14 @@ G.Game = class {
     this.goToMenu();
     const i = this.menuScreen.buttons.findIndex((b) => b.dataset.action === 'level');
     if (i >= 0) this.menuScreen.select(i);
+  }
+
+  /* Bouton « NIVEAU SUIVANT » de l'écran de victoire : lance directement le niveau d'après. */
+  playNextLevel() {
+    const next = G.levels.current + 1;
+    if (next > G.levels.unlocked) return;
+    this.setLevel(next);
+    this.startGame(true); // avec l'intro du niveau
   }
 
   /* Bouton « NIVEAU N » : passe au niveau débloqué suivant (puis revient au 1). */
@@ -308,6 +317,9 @@ G.Game = class {
     $('end-level').textContent = `${this.player.level}`;
     $('end-kills').textContent = `${this.kills}`;
     G.Hud.fillWeaponSlots($('end-weapons'), this.player, this.player.weapons.length);
+    // Victoire et un niveau d'après débloqué : bouton « NIVEAU SUIVANT » (choisi d'office).
+    this.endScreen.el.querySelector('button[data-action="next"]').hidden =
+      !(won && G.levels.current < G.levels.unlocked);
     this.hud.show(false);
     this.endScreen.show();
   }
