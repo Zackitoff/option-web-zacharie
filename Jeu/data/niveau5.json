@@ -387,6 +387,11 @@
   "bosses": [
     null
   ],
+  "items": {
+    "potion": {
+      "eliteDropChance": 0
+    }
+  },
   "story": {
     "intro": [
       {
