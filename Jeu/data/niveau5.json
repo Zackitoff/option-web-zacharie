@@ -162,7 +162,11 @@
       "minDist": 30,
       "maxDist": 120
     },
-    "weaponStep": 2
+    "weaponStep": 2,
+    "killHeal": {
+      "every": 5,
+      "heal": 1
+    }
   },
   "race": {
     "endAt": 56.5,

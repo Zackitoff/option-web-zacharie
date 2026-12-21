@@ -228,6 +228,8 @@ G.race = {
     this.kills++;
     G.sfx.play('enemyDeath');
     this.burst(e.x, e.y, e.type === 'tank' ? '#ff2bd6' : '#00e5ff', 10);
+    const healed = G.frenzy.killHeal(game); // +1 PV tous les 5 kills (data/niveau5.json)
+    if (healed > 0) this.popups.push({ x: this.car.x + 14, y: this.car.y - 28, text: `+${healed}`, color: '#39ff88', life: 0.7 });
     this.progress++;
     if (this.progress >= this.cardCost() && this.cards < c.maxCards) {
       this.progress = 0;

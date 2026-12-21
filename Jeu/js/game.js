@@ -343,6 +343,8 @@ G.Game = class {
     this.orbs.spawn(enemy.x, enemy.y, enemy.xp);
     this.potions.onEnemyKilled(enemy, this);
     G.hardcore.onKill(enemy, this);
+    const healed = G.frenzy.killHeal(this); // niveau 5 : +1 PV tous les 5 kills
+    if (healed > 0) this.effects.damageNumber(this.player.x - 6, this.player.y - 30, `+${healed}`, '#39ff88');
   }
 
   /* Explication d'une phase de boss (js/ui/bossTutorial.js) : demandée par le boss,

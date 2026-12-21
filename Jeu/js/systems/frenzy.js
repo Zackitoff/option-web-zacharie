@@ -18,6 +18,8 @@
      playerSpeed : multiplie la vitesse de la princesse
      trail       : traînée lumineuse derrière la princesse
      weaponStep  : niveaux gagnés par carte d'arme (au lieu de 1)
+     killHeal    : { every, heal } : « heal » PV tous les « every » ennemis tués
+                   (course comprise), pendant tout le niveau
      healZones   : { first, everyMin, everyMax, count, warn, radius, heal, minDist, maxDist }
                    zones de soin, comme les zones des boss : elles s'annoncent,
                    puis éclatent ; être dedans à ce moment rend « heal » PV
@@ -46,6 +48,21 @@ G.frenzy = {
     this.bars = new Array(40).fill(0); // égaliseur du style néon
     this.heals = [];
     this.healTimer = null;
+    this.killCount = 0;  // kills vers le prochain soin (killHeal)
+  },
+
+  /* Un ennemi tué : tous les « every » kills, la princesse regagne « heal » PV.
+     Renvoie les PV réellement rendus (0 si rien ou si elle est déjà au max). */
+  killHeal(game) {
+    const K = this.cfg && this.cfg.killHeal;
+    if (!K) return 0;
+    this.killCount++;
+    if (this.killCount < K.every) return 0;
+    this.killCount = 0;
+    const p = game.player;
+    const before = p.hp;
+    if (p.hp > 0) p.heal(K.heal);
+    return Math.round(p.hp - before);
   },
 
   /* La musique de la transe attend pendant la pause, les choix de carte… */
