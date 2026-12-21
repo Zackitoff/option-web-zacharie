@@ -111,10 +111,11 @@ PLAN = {
 
 
 def voiture(frame):
-    """Voiture volante néon vue de dos (48x44), la princesse dans le cockpit.
+    """Voiture volante néon vue de dos (72x44), la princesse dans le cockpit.
     Le haut du sprite de la princesse (player_1) est collé tel quel, sans mise à l'échelle.
     frame 0/1 : flammes des réacteurs courtes/longues."""
-    W, H = 48, 44
+    W, H = 72, 44
+    CX = W // 2
     img = Image.new('RGBA', (W, H))
     px = img.load()
 
@@ -122,21 +123,21 @@ def voiture(frame):
         if 0 <= x < W and 0 <= y < H:
             px[x, y] = hexrgb(c) + (a,)
 
-    # Princesse : lignes 0..19 de son sprite, centrée (son corps est vers x=16 -> 24).
+    # Princesse : lignes 0..19 de son sprite, centrée (son corps est vers x=16 -> CX).
     pr = Image.open(os.path.join(ROOT, 'assets', 'sprites', 'player', 'player_1.png')).convert('RGBA')
     pr = pr.crop((0, 0, 32, 20))
-    img.alpha_composite(pr, (8, 0))
+    img.alpha_composite(pr, (CX - 16, 0))
 
-    # Carrosserie : trapèze (plus large vers l'arrière), y 17..33
+    # Carrosserie : large trapèze (plus large vers l'arrière), y 17..33
     rows = {}
     for y in range(17, 34):
-        if y < 22:
-            half = 14 + (y - 17) * 2          # s'élargit vite
+        if y < 23:
+            half = 16 + (y - 17) * 3          # s'élargit vite
         elif y < 30:
-            half = 23
+            half = 35
         else:
-            half = 23 - (y - 29) * 2          # se referme en bas
-        rows[y] = (24 - half, 24 + half - 1)
+            half = 35 - (y - 29) * 3          # se referme en bas
+        rows[y] = (CX - half, CX + half - 1)
     for y, (a, b) in rows.items():
         for x in range(a, b + 1):
             k = (y - 17) / 16
@@ -152,29 +153,28 @@ def voiture(frame):
     for x in range(rows[25][0] + 2, rows[25][1] - 1):
         put(x, 25, CYAN[0])
     # feux arrière
-    for x0 in (3, 39):
-        for x in range(x0, x0 + 6):
+    for x0 in (4, W - 14):
+        for x in range(x0, x0 + 10):
             put(x, 27, '#ff2b5a')
             put(x, 28, '#ffa6b8')
     # plaque / logo central
-    for x in range(21, 27):
+    for x in range(CX - 4, CX + 4):
         put(x, 29, YELLOW[0])
 
     # Pare-brise ouvert (cabriolet) : verre teinté par-dessus le buste, cadre néon cyan
     glass = Image.new('RGBA', (W, H))
     pg = glass.load()
+    r = 9
     for y in range(9, 18):
-        r = 9
-        for x in range(24 - r - 2, 24 + r + 2):
+        for x in range(CX - r - 2, CX + r + 2):
             pg[x, y] = (0, 229, 255, 40)
     img.alpha_composite(glass)
     for y in range(8, 18):
-        r = 9
-        put(24 - r - 3, y, CYAN[1] if y < 12 else CYAN[0])
-        put(24 + r + 2, y, CYAN[0])
+        put(CX - r - 3, y, CYAN[1] if y < 12 else CYAN[0])
+        put(CX + r + 2, y, CYAN[0])
 
     # Réacteurs et flammes
-    for x0 in (9, 31):
+    for x0 in (CX - 26, CX + 18):
         for x in range(x0, x0 + 8):
             put(x, 34, VIOLET[0])
             put(x, 35, MOB[3])

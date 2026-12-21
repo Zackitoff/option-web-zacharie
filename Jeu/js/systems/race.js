@@ -59,10 +59,15 @@ G.race = {
     const W = game.canvas.width;
     const H = game.canvas.height;
     const horizon = Math.round(H * 0.3);
-    const bottom = Math.min(W * 0.46, H * 0.8);
+    const bottom = Math.min(W * 0.62, H * 1.1); // large : la route sort de l'écran en bas
     // k : les vitesses et la portée suivent la hauteur de l'écran (288 px de référence),
     // pour que la course soit aussi dure sur un petit écran que sur un grand.
-    return { W, H, horizon, bottom, top: bottom * 0.12, cx: Math.round(W / 2), k: H / 288 };
+    return { W, H, horizon, bottom, top: bottom * 0.1, cx: Math.round(W / 2), k: H / 288 };
+  },
+
+  /* Profondeur : 0 à l'horizon, 1 en bas de l'écran. */
+  depth(d, y) {
+    return G.math.clamp((y - d.horizon) / (d.H - d.horizon), 0, 1);
   },
 
   /* Demi-largeur de la route à la hauteur y. */
@@ -112,7 +117,7 @@ G.race = {
     car.y += mv.y * c.car.speed * k * dt;
     const minY = Math.round(d.H * 0.58);
     car.y = G.math.clamp(car.y, minY, d.H - 26);
-    const half = this.halfAt(d, car.y) - 14;
+    const half = Math.min(this.halfAt(d, car.y) - 22, d.W / 2 - 36);
     car.x = G.math.clamp(car.x, d.cx - half, d.cx + half);
     if (p.invuln > 0) p.invuln -= dt;
 
@@ -123,16 +128,23 @@ G.race = {
       const n = Math.min(3, 1 + Math.floor(this.cards / c.shotsEvery));
       for (let i = 0; i < n; i++) {
         const off = (i - (n - 1) / 2);
-        this.shots.push({ x: car.x + off * 7, y: car.y - 22, vx: off * 30 * k, life: c.shot.range / c.shot.speed });
+        // Position en « u » (fraction de la demi-largeur de la route) : le tir
+        // file vers le point de fuite, comme les lignes de la route.
+        const y0 = car.y - 22;
+        const u = (car.x + off * 9 - d.cx) / Math.max(1, this.halfAt(d, y0));
+        this.shots.push({ u, du: off * 0.12, x: car.x + off * 9, y: y0, left: c.shot.range * k });
       }
       G.sfx.play('shot');
     }
     for (let i = this.shots.length - 1; i >= 0; i--) {
       const b = this.shots[i];
-      b.y -= c.shot.speed * k * dt;
-      b.x += b.vx * dt;
-      b.life -= dt;
-      if (b.y < -8 || b.life <= 0) { this.shots.splice(i, 1); continue; }
+      // Plus lent au loin (perspective) : la vitesse suit la profondeur.
+      const step = c.shot.speed * k * dt * (0.35 + 0.65 * this.depth(d, b.y));
+      b.y -= step;
+      b.left -= step;
+      b.u += b.du * dt;
+      b.x = d.cx + b.u * this.halfAt(d, b.y);
+      if (b.y < d.horizon - 4 || b.left <= 0) { this.shots.splice(i, 1); continue; }
       for (const e of this.enemies) {
         if (e.hp <= 0 || Math.abs(e.x - b.x) > e.r + 2 || Math.abs(e.y - b.y) > e.r + 4) continue;
         e.hp -= c.shot.damage;
@@ -160,7 +172,8 @@ G.race = {
       if (e.hp <= 0) continue;
       e.t += dt;
       e.hurt = Math.max(0, e.hurt - dt);
-      e.y += e.speed * k * dt * (this.drop ? 1.25 : 1);
+      // Lents au loin, rapides tout près : la perspective.
+      e.y += e.speed * k * dt * (this.drop ? 1.25 : 1) * (0.45 + 0.9 * this.depth(d, e.y));
       if (e.def.dive && e.y > d.horizon + 20) e.u += G.math.clamp(carU - e.u, -1, 1) * dt * 1.4;
       e.u += Math.sin(e.t * 2 + e.phase) * dt * 0.15;
       e.x = d.cx + e.u * this.halfAt(d, e.y);
@@ -319,11 +332,14 @@ G.race = {
     for (const b of this.enemyShots) ctx.fillRect(Math.round(b.x) - 2, Math.round(b.y) - 2, 4, 4);
     ctx.fillStyle = '#ffa6f0';
     for (const b of this.enemyShots) ctx.fillRect(Math.round(b.x) - 1, Math.round(b.y) - 1, 2, 2);
-    for (const b of this.shots) {
+    for (const b of this.shots) { // plus courts et plus fins au loin
+      const z = this.depth(d, b.y);
+      const len = 2 + Math.round(5 * z);
+      const w = z > 0.45 ? 2 : 1;
       ctx.fillStyle = '#00e5ff';
-      ctx.fillRect(Math.round(b.x) - 1, Math.round(b.y) - 4, 2, 7);
+      ctx.fillRect(Math.round(b.x) - (w - 1), Math.round(b.y) - len, w, len);
       ctx.fillStyle = '#ffffff';
-      ctx.fillRect(Math.round(b.x), Math.round(b.y) - 4, 1, 4);
+      ctx.fillRect(Math.round(b.x), Math.round(b.y) - len, 1, Math.ceil(len / 2));
     }
 
     const car = this.placeCar(d); // visible aussi derrière l'intro et le menu
@@ -335,8 +351,8 @@ G.race = {
       const img = G.assets.get(Math.floor(this.frame * 12) % 2 ? 'voiture_neon_2' : 'voiture_neon_1');
       const hover = Math.round(Math.sin(this.frame * 5)); // la voiture flotte d'un pixel
       if (!blink) {
-        if (img) ctx.drawImage(img, x - 24, y - 26 + hover);
-        else { ctx.fillStyle = '#00e5ff'; ctx.fillRect(x - 20, y - 8, 40, 16); }
+        if (img) ctx.drawImage(img, x - 36, y - 26 + hover);
+        else { ctx.fillStyle = '#00e5ff'; ctx.fillRect(x - 32, y - 8, 64, 16); }
       }
     }
 
@@ -447,7 +463,7 @@ G.race = {
       ctx.fillStyle = '#0e0c22';
       ctx.fillRect(cx - h, y, h * 2, 1);
     }
-    const edge = this.drop ? ['#ff2bd6', '#00e5ff', '#39ff88'][Math.floor(this.beat / 4) % 3 | 0] : '#ff2bd6';
+    const edge = this.drop && this.pulse > 0.6 ? '#ffa6f0' : '#ff2bd6'; // bords roses, plus clairs sur le temps
     for (let y = horizon; y < H; y++) {
       const h = Math.round(this.halfAt(d, y));
       ctx.fillStyle = edge;

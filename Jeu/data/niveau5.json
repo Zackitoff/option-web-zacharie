@@ -167,13 +167,13 @@
   "race": {
     "endAt": 56.5,
     "view": 1.7,
-    "killsPerCard": 8,
-    "cardCostStep": 3,
-    "maxCards": 12,
+    "killsPerCard": 5,
+    "cardCostStep": 1,
+    "maxCards": 16,
     "shotsEvery": 3,
     "car": {
       "speed": 170,
-      "hitbox": 9
+      "hitbox": 12
     },
     "shot": {
       "every": 0.12,
