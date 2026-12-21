@@ -164,6 +164,103 @@
     },
     "weaponStep": 2
   },
+  "race": {
+    "endAt": 56.5,
+    "view": 1.7,
+    "killsPerCard": 8,
+    "cardCostStep": 3,
+    "maxCards": 12,
+    "shotsEvery": 3,
+    "car": {
+      "speed": 170,
+      "hitbox": 9
+    },
+    "shot": {
+      "every": 0.12,
+      "speed": 340,
+      "damage": 6,
+      "range": 160
+    },
+    "scroll": 110,
+    "dropScroll": 260,
+    "spawn": [
+      {
+        "from": 0,
+        "every": 0.75,
+        "batch": 1,
+        "weights": {
+          "basic": 3,
+          "fast": 2
+        }
+      },
+      {
+        "from": 8,
+        "every": 0.6,
+        "batch": 2,
+        "weights": {
+          "basic": 3,
+          "fast": 3,
+          "ranged": 1
+        }
+      },
+      {
+        "from": 28.34,
+        "every": 0.5,
+        "batch": 2,
+        "weights": {
+          "basic": 3,
+          "fast": 4,
+          "ranged": 1,
+          "tank": 1
+        }
+      },
+      {
+        "from": 44,
+        "every": 0.45,
+        "batch": 2,
+        "weights": {
+          "basic": 3,
+          "fast": 4,
+          "ranged": 2,
+          "tank": 1
+        }
+      },
+      {
+        "from": 54.81,
+        "every": 0.8,
+        "batch": 1,
+        "weights": {
+          "basic": 2,
+          "fast": 2
+        }
+      }
+    ],
+    "enemies": {
+      "basic": {
+        "hp": 10,
+        "speed": 55,
+        "damage": 7
+      },
+      "fast": {
+        "hp": 5,
+        "speed": 100,
+        "damage": 5,
+        "dive": true
+      },
+      "ranged": {
+        "hp": 14,
+        "speed": 38,
+        "damage": 5,
+        "shootEvery": 2.2,
+        "shotSpeed": 85
+      },
+      "tank": {
+        "hp": 40,
+        "speed": 30,
+        "damage": 12
+      }
+    }
+  },
   "waves": {
     "bossPhaseSpawnMultiplier": 0.5,
     "list": [
@@ -298,7 +395,7 @@
       },
       {
         "who": "narrator",
-        "text": "Bonus : survis jusqu'à la dernière note."
+        "text": "Bonus : monte dans la voiture volante. Chaque ennemi abattu rendra tes armes plus fortes pour l'arène. Puis survis jusqu'à la dernière note."
       }
     ],
     "ending": [

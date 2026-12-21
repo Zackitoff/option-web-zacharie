@@ -32,6 +32,7 @@ G.WaveManager = class {
   /* Secondes restantes avant le boss (0 pendant le boss). */
   get timeLeft() {
     if (this.state === 'intro') return this.wave.duration;
+    if (this.state === 'race') return Math.max(0, this.wave.duration - G.frenzy.clock); // niveau 5 : la course compte
     if (this.state === 'fight') return Math.max(0, this.wave.duration - this.time);
     return 0;
   }

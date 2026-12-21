@@ -157,6 +157,7 @@ G.Game = class {
     this.waves = new G.WaveManager(this);
     G.hardcore.reset(); // mode ultra (niveau 4)
     G.frenzy.reset();   // transe de la dernière vague (niveau 4)
+    G.race.reset(this); // niveau 5 : la course en voiture volante avant l'arène
   }
 
   /* ---------- Écrans ---------- */
@@ -554,6 +555,12 @@ G.Game = class {
     }
 
     this.time += dt;
+    if (G.race.active) { // niveau 5 : la course remplace l'arène jusqu'à l'atterrissage
+      G.race.update(dt, this);
+      this.camera.update(dt);
+      G.input.endUpdate();
+      return;
+    }
     this.player.update(dt, G.input, this.arena);
     this.waves.update(dt);
     for (const e of this.enemies) e.update(dt, this);
@@ -595,6 +602,7 @@ G.Game = class {
       if (!G.audio.ended('defeat')) return 'defeat';
       return this.endScreen.isOpen ? 'menu' : null;
     }
+    if (G.race.active) return G.CONFIG.frenzy.music; // la course démarre avec la musique du niveau
     if (G.frenzy.musicKey(this) && !(w.state === 'intro' && w.index > 0 && !G.audio.ended('waveClear'))) {
       return G.frenzy.musicKey(this); // niveau 4 : la hard techno de la dernière vague, boss compris
     }
@@ -639,7 +647,10 @@ G.Game = class {
     if (G.input.wasPressed(d.burstKey)) {
       for (let i = 0; i < 50; i++) this.waves.spawnRandom();
     }
-    if (G.input.wasPressed(d.skipKey)) this.waves.skip();
+    if (G.input.wasPressed(d.skipKey)) {
+      if (G.race.active) G.race.skip();
+      else this.waves.skip();
+    }
     if (G.input.wasPressed(d.godModeKey)) this.player.god = !this.player.god;
     if (G.input.wasPressed(d.maxKey)) this.debugMaxAll();
   }
@@ -663,10 +674,10 @@ G.Game = class {
       this.zoomAnim.t += dt / z.transitionTime;
       if (this.zoomAnim.t >= 1) this.zoomAnim = null;
     }
-    if (!z.enabled) return;
+    if (!z.enabled || G.race.active) return;
     const w = this.waves;
     const progress = w.state === 'fight' ? Math.min(1, w.time / w.wave.duration)
-      : (w.state === 'intro' ? 0 : 1);
+      : (w.state === 'intro' || w.state === 'race' ? 0 : 1);
     const factor = Math.min(z.max, 1 + z.perWave * (w.index + progress) + (w.state === 'boss' ? z.bossExtra : 0));
     this.viewFactor = factor;
     if (this.scaleFor(factor) !== this.scale) this.resize(true);
@@ -687,6 +698,14 @@ G.Game = class {
     ctx.fillStyle = G.CONFIG.display.voidColor;
     ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
 
+    if (G.race.active) { // niveau 5 : la course se dessine sur tout l'écran
+      G.race.draw(ctx, this, alpha);
+      this.drawCutsceneFade();
+      this.drawTouchJoystick();
+      if (this.state !== 'menu') this.hud.update(this);
+      this.updateDebug();
+      return;
+    }
     // Pendant une transition de zoom, la caméra voit une zone plus petite, agrandie de k.
     const k = this.renderZoom();
     cam.resize(this.canvas.width / k, this.canvas.height / k);
@@ -726,17 +745,22 @@ G.Game = class {
     ctx.restore();
     this.ambience.drawOverlay(ctx, cam); // rayons de soleil, voile (si le niveau en a)
     if (!frozen) G.frenzy.draw(ctx, this); // transe du niveau 4 (flashs, glitch, flammes)
+    this.drawCutsceneFade();
+
+    // --- Écran (interface) ---
+    this.drawTouchJoystick();
+    if (this.state !== 'menu') this.hud.update(this);
+    this.updateDebug();
+  }
+
+  drawCutsceneFade() {
+    const ctx = this.ctx;
     if (this.cutscene && this.cutscene.black > 0) { // fondu au noir d'une cinématique
       ctx.globalAlpha = this.cutscene.black;
       ctx.fillStyle = '#000000';
       ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
       ctx.globalAlpha = 1;
     }
-
-    // --- Écran (interface) ---
-    this.drawTouchJoystick();
-    if (this.state !== 'menu') this.hud.update(this);
-    this.updateDebug();
   }
 
   /* Dessine joueur et ennemis du plus haut au plus bas de l'écran,

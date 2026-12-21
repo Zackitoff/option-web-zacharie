@@ -11,7 +11,7 @@
    ========================================================================== */
 G.levels = {
   // Sections de G.CONFIG qu'un niveau peut modifier.
-  SECTIONS: ['display', 'arena', 'enemies', 'waves', 'bosses', 'bossPatterns', 'story', 'ui', 'altar', 'hardcore', 'frenzy'],
+  SECTIONS: ['display', 'arena', 'enemies', 'waves', 'bosses', 'bossPatterns', 'story', 'ui', 'altar', 'hardcore', 'frenzy', 'race'],
   base: null,     // copie des sections du niveau 1
   list: [],       // [niveau 1, niveau 2, …]
   current: 1,

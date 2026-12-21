@@ -1,4 +1,6 @@
 {
+  "voiture_neon_1": "assets/sprites/neon/voiture_1.png",
+  "voiture_neon_2": "assets/sprites/neon/voiture_2.png",
   "floor_0_neon": "assets/sprites/neon/floor_0.png",
   "floor_1_neon": "assets/sprites/neon/floor_1.png",
   "floor_2_neon": "assets/sprites/neon/floor_2.png",

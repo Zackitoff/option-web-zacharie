@@ -110,8 +110,88 @@ PLAN = {
 }
 
 
+def voiture(frame):
+    """Voiture volante néon vue de dos (48x44), la princesse dans le cockpit.
+    Le haut du sprite de la princesse (player_1) est collé tel quel, sans mise à l'échelle.
+    frame 0/1 : flammes des réacteurs courtes/longues."""
+    W, H = 48, 44
+    img = Image.new('RGBA', (W, H))
+    px = img.load()
+
+    def put(x, y, c, a=255):
+        if 0 <= x < W and 0 <= y < H:
+            px[x, y] = hexrgb(c) + (a,)
+
+    # Princesse : lignes 0..19 de son sprite, centrée (son corps est vers x=16 -> 24).
+    pr = Image.open(os.path.join(ROOT, 'assets', 'sprites', 'player', 'player_1.png')).convert('RGBA')
+    pr = pr.crop((0, 0, 32, 20))
+    img.alpha_composite(pr, (8, 0))
+
+    # Carrosserie : trapèze (plus large vers l'arrière), y 17..33
+    rows = {}
+    for y in range(17, 34):
+        if y < 22:
+            half = 14 + (y - 17) * 2          # s'élargit vite
+        elif y < 30:
+            half = 23
+        else:
+            half = 23 - (y - 29) * 2          # se referme en bas
+        rows[y] = (24 - half, 24 + half - 1)
+    for y, (a, b) in rows.items():
+        for x in range(a, b + 1):
+            k = (y - 17) / 16
+            put(x, y, MOB[1] if k > 0.6 else MOB[2])
+    # contour néon rose (haut plus clair)
+    for y, (a, b) in rows.items():
+        for x in range(a, b + 1):
+            up = y - 1 not in rows or not (rows[y - 1][0] <= x <= rows[y - 1][1])
+            down = y + 1 not in rows or not (rows[y + 1][0] <= x <= rows[y + 1][1])
+            if x in (a, b) or up or down:
+                put(x, y, PINK[1] if up else PINK[0])
+    # bande cyan au milieu de la carrosserie
+    for x in range(rows[25][0] + 2, rows[25][1] - 1):
+        put(x, 25, CYAN[0])
+    # feux arrière
+    for x0 in (3, 39):
+        for x in range(x0, x0 + 6):
+            put(x, 27, '#ff2b5a')
+            put(x, 28, '#ffa6b8')
+    # plaque / logo central
+    for x in range(21, 27):
+        put(x, 29, YELLOW[0])
+
+    # Pare-brise ouvert (cabriolet) : verre teinté par-dessus le buste, cadre néon cyan
+    glass = Image.new('RGBA', (W, H))
+    pg = glass.load()
+    for y in range(9, 18):
+        r = 9
+        for x in range(24 - r - 2, 24 + r + 2):
+            pg[x, y] = (0, 229, 255, 40)
+    img.alpha_composite(glass)
+    for y in range(8, 18):
+        r = 9
+        put(24 - r - 3, y, CYAN[1] if y < 12 else CYAN[0])
+        put(24 + r + 2, y, CYAN[0])
+
+    # Réacteurs et flammes
+    for x0 in (9, 31):
+        for x in range(x0, x0 + 8):
+            put(x, 34, VIOLET[0])
+            put(x, 35, MOB[3])
+        length = 5 if frame == 0 else 8
+        for i in range(length):
+            y = 36 + i
+            shrink = i * 3 // length
+            for x in range(x0 + 1 + shrink, x0 + 7 - shrink):
+                c = '#ffffff' if i < 2 and 2 <= x - x0 <= 5 else (CYAN[1] if i < length // 2 else CYAN[0])
+                put(x, y, c, 255 if i < length - 2 else 160)
+    return img
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
+    for f in range(2):
+        voiture(f).save(os.path.join(OUT, f'voiture_{f + 1}.png'))
     for i in range(6):
         src = Image.open(os.path.join(ROOT, DECOR, f'floor_{i}.png'))
         floor(src, i).save(os.path.join(OUT, f'floor_{i}.png'))
@@ -123,8 +203,9 @@ def main():
     # Clés « <nom>_neon » ajoutées en tête de assets.json (une seule fois).
     path = os.path.join(ROOT, 'data', 'assets.json')
     text = open(path, encoding='utf8').read()
-    names = [f'floor_{i}' for i in range(6)] + list(PLAN)
-    added = [f'  "{n}_neon": "assets/sprites/neon/{n}.png",' for n in names if f'"{n}_neon"' not in text]
+    names = [f'floor_{i}' for i in range(6)] + list(PLAN) + ['voiture_1', 'voiture_2']
+    key = lambda n: n.replace('voiture_', 'voiture_neon_') if n.startswith('voiture') else f'{n}_neon'
+    added = [f'  "{key(n)}": "assets/sprites/neon/{n}.png",' for n in names if f'"{key(n)}"' not in text]
     if added:
         text = text.replace('{\n', '{\n' + '\n'.join(added) + '\n', 1)
         open(path, 'w', encoding='utf8').write(text)
